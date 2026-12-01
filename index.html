@@ -1,929 +1,617 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en" class="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0F0F0F">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<title>S DEEP Studio</title>
-<style>
-:root{--bg:#0F0F0F;--card:#1F1F1F;--card2:#181818;--line:#303030;--txt:#F1F1F1;--mut:#AAA;--red:#FF0000;--blue:#3EA6FF;--green:#2BA640;--amber:#F5B301;--bad:#FF4E45}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,"Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px}
-body{padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;z-index:30;background:#212121;border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 0}
-.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-wrap:wrap}
-.logo{width:36px;height:28px;border-radius:8px;background:var(--red);display:grid;place-items:center;font-size:12px}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#0F0F0F;font-weight:800;display:grid;place-items:center}
-.ttl{font-weight:800;font-size:15px}.sub{font-size:11px;color:var(--mut)}
-.sp{flex:1}
-.chip{font-size:11px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#282828;white-space:nowrap}
-.chip.ok{color:#5BD16F;border-color:#2BA64066;background:#2BA64022}.chip.bad{color:#FF8A83;border-color:#FF4E4566;background:#FF4E4522}.chip.warn{color:#F5B301;border-color:#F5B30166;background:#F5B30122}
-.tabs{display:flex;gap:4px;overflow-x:auto;padding:10px 0 8px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;background:none;border:0;color:#CCC;padding:8px 12px;border-radius:10px;font:600 12px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
-.tabs button.on{background:#282828;color:#FF6B63;box-shadow:inset 0 -2px 0 var(--red)}
-main{max-width:900px;margin:0 auto;padding:14px}
-.panel{display:none}.panel.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-h2{font-size:16px;margin:2px 0 10px}h3{font-size:13px;margin:14px 0 8px;color:#DDD}
-.mut{color:var(--mut)}.small{font-size:11px}
-.btn{background:#282828;color:#fff;border:1px solid #3E3E3E;border-radius:10px;padding:9px 13px;font:600 13px inherit;font-family:inherit;cursor:pointer}
-.btn.pri{background:var(--red);border-color:var(--red)}.btn.blue{background:#0b5cad;border-color:#0b5cad}.btn:disabled{opacity:.5}
-.btn.sm{padding:6px 10px;font-size:12px}
-input,select,textarea{width:100%;background:#121212;color:#fff;border:1px solid #3E3E3E;border-radius:10px;padding:10px;font:14px inherit;font-family:inherit}
-label{display:block;font-size:11px;color:var(--mut);margin:10px 0 4px}
-.grid{display:grid;gap:10px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-@media(max-width:560px){.g4{grid-template-columns:1fr 1fr}}
-.kpi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px}.kpi b{display:block;font-size:20px;margin-top:2px}
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.seg button{background:#222;border:1px solid var(--line);color:#ccc;border-radius:99px;padding:6px 12px;font:600 12px inherit;font-family:inherit;cursor:pointer}.seg button.on{background:#fff;color:#000;border-color:#fff}
-.day{font-weight:800;font-size:12px;color:var(--mut);margin:14px 2px 6px;text-transform:uppercase;letter-spacing:.04em}
-.job{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:11px 12px;margin-bottom:8px;color:inherit;font:inherit;cursor:pointer}
-.job.long{border-left-color:var(--blue)}.job.community{border-left-color:var(--amber)}
-.job .t{font-weight:700;margin:4px 0;line-height:1.35}
-.pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.pill{font-size:10.5px;padding:2px 7px;border-radius:99px;background:#2a2a2a;color:#aaa}.pill.y{background:#2BA64026;color:#5BD16F}.pill.w{background:#F5B30122;color:#F5B301}.pill.r{background:#FF4E4524;color:#FF8A83}
-.kind{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:#FF000030;color:#FF8A83}.kind.long{background:#3EA6FF30;color:#8CCBFF}.kind.community{background:#F5B30030;color:#F5B301}
-.bar{display:grid;grid-template-columns:96px 1fr 46px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
-.bar i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,#FF4E45,#FF0000)}.bar.b i{background:linear-gradient(90deg,#3EA6FF,#0b5cad)}
-.bar span.l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
-.scroll{overflow-x:auto}
-.sheet{position:fixed;inset:0;z-index:50;background:#000a;display:none;align-items:flex-end;justify-content:center}.sheet.on{display:flex}
-.sheet .in{background:#1b1b1b;border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:760px;max-height:88vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
-pre{white-space:pre-wrap;word-break:break-word;background:#121212;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:6px 0}
-.script{white-space:pre-wrap;line-height:1.6;background:#121212;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}
-.sw{display:flex;gap:6px;flex-wrap:wrap}.sw button{border:2px solid transparent;border-radius:99px;padding:5px 10px;font:600 11px inherit;font-family:inherit;color:#fff;background:#2a2a2a;cursor:pointer}.sw button.on{border-color:#fff}
-canvas{max-width:100%;height:auto;border-radius:12px;background:#000;display:block}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:9px 16px;border-radius:99px;font-weight:700;z-index:99;display:none}
-.banner{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.5}.banner.bad{background:#FF4E4522;border:1px solid #FF4E4566}.banner.warn{background:#F5B30120;border:1px solid #F5B30160}.banner.info{background:#3EA6FF1c;border:1px solid #3EA6FF55}
-a{color:var(--blue)}
-.steps li{margin:6px 0;line-height:1.5}
-
-.sc-grid{display:grid;gap:12px}
-.sc-chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
-.sc-char{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:flex-start}
-.sc-char img{width:68px;height:68px;border-radius:10px;object-fit:cover;background:#111;border:1px solid #333;flex:none}
-.sc-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.sc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.sc-num{background:var(--red);color:#fff;font-weight:800;font-size:12px;padding:3px 9px;border-radius:8px}
-.sc-prev{position:relative;width:100%;aspect-ratio:16/9;background:#101010;border:1px solid #2e2e2e;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
-.sc-prev img{width:100%;height:100%;object-fit:cover;display:block}
-.sc-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;font-size:12px}
-@media(max-width:600px){.sc-meta{grid-template-columns:1fr}}
-.sc-box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px}
-.sc-box b{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;margin-bottom:3px}
-.sc-prog{height:8px;background:#252525;border-radius:99px;overflow:hidden;margin:8px 0}
-.sc-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0%;transition:width .25s}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S DEEP Studio V6 — Autonomous Finance Pipeline</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; background: #090e1a; color: #f1f5f9; }
+    .node-card { transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+    .node-card:active { transform: scale(0.98); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body>
-<header>
-  <div class="hrow">
-    <div class="logo">▶</div><div class="avatar">SD</div>
-    <div><div class="ttl">S DEEP Studio V5</div><div class="sub">@sdeepworldwide · Finance &amp; Share Market · Free Automation</div></div>
-    <div class="sp"></div>
-    <span id="st" class="chip">Not connected</span>
-    <button class="btn sm" id="installBtn" style="display:none">📲 Install</button>
-    <button class="btn sm" id="refreshBtn">⟳</button>
-  </div>
-  <nav class="tabs" id="tabs">
-    <button data-tab="calendar" class="on">📅 Calendar</button>
-    <button data-tab="analytics">📈 Analytics</button>
-    <button data-tab="plan">🧠 Next Plan</button>
-    <button data-tab="host">👤 AI Host</button>
-    <button data-tab="thumb">🖼 Thumbnail</button>
-    <button data-tab="scenes">🎬 AI Scenes</button>
-    <button data-tab="setup">⚙ Setup &amp; Run</button>
+<body class="min-h-screen bg-[#090e1a] text-slate-100 pb-20">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center font-extrabold text-slate-950 text-sm shrink-0">
+          S6
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base truncate">S DEEP Studio V6</h1>
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">100% Free</span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">@sdeepworldwide • Markets, MF/SIP, FD & Insurance</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnRunSim" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm transition">
+          ▶ Run V6
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-[#0f172a] border-b border-slate-800 px-3">
+    <div class="max-w-5xl mx-auto flex gap-1 overflow-x-auto no-scrollbar py-2" id="tabBar">
+      <button data-tab="graph" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-slate-800 text-emerald-400">1. Pipeline Graph</button>
+      <button data-tab="hooks" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap text-slate-400 hover:text-slate-200">2. Hook Bank</button>
+      <button data-tab="qa" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap text-slate-400 hover:text-slate-200">3. Approvals & QA</button>
+      <button data-tab="analytics" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap text-slate-400 hover:text-slate-200">4. Analytics & Lessons</button>
+      <button data-tab="sync" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap text-slate-400 hover:text-slate-200">5. Sync & Setup</button>
+    </div>
   </nav>
-</header>
-<main>
-  <div id="banners"></div>
 
-  <section class="panel on" id="p-calendar">
-    <div class="seg" id="weekSeg"><button data-w="0" class="on">Is hafte</button><button data-w="1">Agle hafte</button><button data-w="-1">Pichhle hafte</button></div>
-    <div class="seg" id="kindSeg"><button data-k="all" class="on">All</button><button data-k="short">Shorts</button><button data-k="long">Long</button><button data-k="community">Community</button></div>
-    <div id="calList"></div>
-  </section>
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 py-4 space-y-4">
 
-  <section class="panel" id="p-analytics">
-    <div class="grid g4" id="kpis"></div>
-    <div class="card" style="margin-top:12px"><h2>Views per video</h2><div id="viewBars"></div></div>
-    <div class="card"><h2>Channel growth</h2><div id="growth"></div></div>
-    <div class="card"><h2>Kya better chal raha hai (average)</h2><div id="groups"></div><p class="small mut">Sample chhota hota hai, isliye ise sirf indication samjhein.</p></div>
-    <div class="card"><h2>Saare videos</h2><div class="scroll"><table id="vtable"></table></div></div>
-  </section>
+    <!-- Quick KPI Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Active Nodes</div>
+        <div class="text-lg font-bold text-emerald-400" id="kpiNodes">14 / 14</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Hook Bank</div>
+        <div class="text-lg font-bold text-cyan-400" id="kpiHooks">4 Hooks</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Pending Approvals</div>
+        <div class="text-lg font-bold text-amber-400" id="kpiApprovals">2</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Monthly Cost</div>
+        <div class="text-lg font-bold text-emerald-400">₹0</div>
+      </div>
+    </section>
 
-  <section class="panel" id="p-plan">
-    <div id="planBox"></div>
-  </section>
-
-  <section class="panel" id="p-host">
-    <div class="card">
-      <h2>AI Host wardrobe</h2>
-      <p class="mut small">Default mode mein original host photo aur wardrobe styling use hoti hai. Real lip-sync presenter ke liye optional HeyGen Digital Twin backend configure karein (neeche setup).</p>
-      <canvas id="hostCanvas" width="724" height="543"></canvas>
-      <div id="hostMsg" class="small mut" style="margin-top:6px"></div>
-      <h3>Turban</h3><div class="sw" id="turbanSw"></div>
-      <h3>Jacket</h3><div class="sw" id="jacketSw"></div>
-    </div>
-    <div class="card"><h2>Real AI Presenter (optional)</h2>
-      <p class="small mut">HeyGen Digital Twin se actual talking-head + synchronized lip movement. Ye paid API hai; har scene ek separate render request karta hai. Pehle ek Short ka manual test karein.</p>
-      <ol class="steps small">
-        <li>HeyGen account mein apne face/likeness ka consented Digital Twin banayein; avatar look ID aur Hindi-compatible voice ID note karein.</li>
-        <li>GitHub repository ke Actions secrets mein <code>HEYGEN_API_KEY</code>, <code>HEYGEN_AVATAR_ID</code>, <code>HEYGEN_VOICE_ID</code> set karein.</li>
-        <li>Repository variable <code>ENGINE=heygen</code>, <code>HEYGEN_ENGINE=heygen-avatar-6</code> set karein aur secret <code>HEYGEN_CONFIRM_BILLING=true</code> sirf credits/pricing check karne ke baad set karein.</li>
-        <li>Controlled preview ke liye pehle production variable <code>ENGINE=edge</code> hi rakhein, <code>DRYRUN_ENGINE=heygen</code> set karke manual <b>Dry-run</b> chalayein, artifact review karein, phir <code>DRYRUN_ENGINE=test</code> restore karein.</li>
-        <li>Daily production ko HeyGen par tab tak switch na karein jab tak output aur per-video credits verify na ho.</li>
-      </ol>
-      <div class="banner warn small">HeyGen API pay-as-you-go ho sakta hai. V2/legacy avatar APIs aur v3 engine support alag ho sakte hain. Apne avatar ke supported engines ko HeyGen account/API mein confirm karein. Koi doosre vyakti ka face/voice bina permission use na karein.</div>
-    </div>
-    <div class="card"><h2>Recent looks (engine ne use kiye)</h2><div id="recentLooks" class="small mut">—</div></div>
-  </section>
-
-  <section class="panel" id="p-thumb">
-    <div class="card">
-      <h2>Thumbnail Maker (1280×720)</h2>
-      <canvas id="thCanvas" width="1280" height="720"></canvas>
-      <label>Headline (2-4 words, Roman)</label><input id="thText" value="Nifty ka bada signal">
-      <div class="grid g2"><div><label>Badge</label><input id="thBadge" value="BREAKING"></div>
-      <div><label>Photo source</label><select id="thSrc"><option value="repo">Repo host photo</option><option value="upload">Upload photo</option></select></div></div>
-      <input type="file" id="thFile" accept="image/*" style="display:none;margin-top:8px">
-      <label>Theme</label><div class="sw" id="thTheme"></div>
-      <div class="small mut" style="margin-top:8px">Look (turban/jacket) AI Host tab se chuni hui rahegi.</div>
-      <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" id="thDl">⬇ Download PNG</button><button class="btn blue" id="thAbBtn">🔀 A/B Variant (Alert/Bullish)</button></div>
-      <p class="small mut">Engine har video ke liye yahi design khud banata hai (headline/badge/theme script se aate hain).</p>
-    </div>
-  </section>
-
-    <section class="panel" id="p-scenes">
-    <div class="card">
-      <h2>🎬 AI 3D Animated Scene Video Generator (1080p · 16:9)</h2>
-      <p class="small mut">Workflow: <b>Existing Script</b> → <b>Character Detection &amp; Refs</b> → <b>Scene Breakdown (5–10s)</b> → <b>3D Video Generation (Backend API)</b> → <b>Preview / Merge Export</b>. Existing script generator (<code>pipeline.py</code>) untouched hai.</p>
-      <div class="grid g2">
-        <div>
-          <label>Existing Generated Script chunein</label>
-          <select id="scScriptSel"><option value="__dryrun__">Latest Dry-run Script (data/dryrun_preview.json)</option></select>
+    <!-- TAB 1: PIPELINE GRAPH -->
+    <section id="tab-graph" class="tab-panel space-y-4">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-bold text-sm sm:text-base">5-Stage Autonomous Workflow</h2>
+            <p class="text-xs text-slate-400">Tap any node to inspect inputs, free APIs, and status. Existing <code class="text-emerald-400">pipeline.py</code> stays untouched.</p>
+          </div>
+          <span id="simStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">Idle</span>
         </div>
-        <div>
-          <label>Optional: Gemini Key (client breakdown ke liye; backend Secrets hamesha secure rehte hain)</label>
-          <input id="scGemKey" type="password" placeholder="AIza... (optional)" autocapitalize="off">
+        <div id="stagesContainer" class="space-y-4"></div>
+      </div>
+
+      <!-- Selected Node Inspector -->
+      <div id="nodeInspector" class="bg-slate-900 border border-cyan-500/30 rounded-2xl p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400" id="inspStage">Stage 1</span>
+            <h3 class="text-base font-bold mt-0.5" id="inspTitle">1. Outlier Research</h3>
+          </div>
+          <button id="btnToggleNodeStatus" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700">Toggle Status</button>
         </div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-        <button class="btn sm" id="scFetchBtn">⟳ Fetch Script</button>
-        <button class="btn sm" id="scSyncCloudBtn">☁ Sync Backend Videos</button>
-        <button class="btn sm" id="scSampleBtn">📝 Sample 3D Story</button>
-        <button class="btn sm" id="scClearBtn">🗑 Clear</button>
-      </div>
-      <label>Script Title &amp; Narration / Dialogues</label>
-      <input id="scTitle" placeholder="Script title..." style="margin-bottom:6px">
-      <textarea id="scRawText" rows="4" placeholder="Existing script automatically load hogi..."></textarea>
-
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
-        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:#fff;font-size:12px;cursor:pointer">
-          <input type="checkbox" id="scSelectAll" checked style="width:auto;margin:0"> Select All Scenes
-        </label>
-        <button class="btn" id="scGenScenesBtn">🧠 Breakdown Script &amp; Characters</button>
-        <button class="btn pri" id="scGenAllVidBtn">🎬 Generate All Videos (Backend)</button>
-        <button class="btn blue" id="scZipBtn">📦 Download All Videos (ZIP)</button>
-      </div>
-      <div id="scProgressWrap" style="display:none;margin-top:10px">
-        <div class="small" id="scProgressTxt">0 / 0 videos ready</div>
-        <div class="sc-prog"><i id="scProgressBar"></i></div>
-      </div>
-      <div id="scApiNotice" class="banner info small" style="margin-top:10px">
-        Backend AI Video API keys (<code>FAL_KEY</code>, <code>LUMA_API_KEY</code>, ya <code>REPLICATE_API_TOKEN</code>) GitHub Actions Secrets mein secure rehte hain. Bina video API key ke fake video preview nahi dikhaya jayega.
-      </div>
-    </div>
-
-    <div class="card" id="scCharCard" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <h2 style="margin:0">👤 Character Consistency System (Permanent References)</h2>
-        <button class="btn sm blue" id="scGenRefsBtn">🎨 Generate Character References</button>
-      </div>
-      <p class="small mut" style="margin:6px 0 0">Har character ka naam, age, face, hairstyle, skin tone, body type aur outfit permanent lock rehta hai.</p>
-      <div class="sc-chars" id="scCharList"></div>
-    </div>
-
-    <div class="card" id="scExportCard" style="display:none">
-      <h2>🎞 Complete Video Editing &amp; Export</h2>
-      <div class="grid g4">
-        <div><label>Resolution</label><select id="scExpRes"><option value="1080p">1080p Full HD</option><option value="720p">720p HD</option></select></div>
-        <div><label>Aspect Ratio</label><select id="scExpAspect"><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Vertical</option></select></div>
-        <div><label>Narration &amp; Dialogues</label><select id="scExpNarr"><option value="true">Include Audio</option><option value="false">Video Only</option></select></div>
-        <div><label>Background Music</label><select id="scExpBgm"><option value="false">Off</option><option value="true">Subtle BGM</option></select></div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        <button class="btn pri" id="scMergeBtn">🎞 Merge &amp; Export Complete Video</button>
-        <button class="btn" id="scDlCompleteBtn" style="display:none">⬇ Download Complete Video (MP4)</button>
-      </div>
-      <div id="scCompleteBox" style="margin-top:10px"></div>
-    </div>
-
-    <div id="scDashboard" class="sc-grid"></div>
-  </section>
-
-<section class="panel" id="p-setup">
-
-        <div class="card">
-      <h2>1. Engine se connect karein</h2>
-      <p class="small mut">Ye page public hai par isme koi data nahi. Token sirf aapke phone ke browser mein rehta hai aur sirf api.github.com ko jata hai.</p>
-      <label>Engine repo (username/repo)</label><input id="repo" placeholder="singhgreen1222-del/S-DEEP" autocapitalize="off">
-      <label>Branch</label><input id="branch" value="main">
-      <label>GitHub token (fine-grained: Contents Read, Actions Read &amp; Write)</label><input id="token" type="password" placeholder="github_pat_..." autocapitalize="off">
-      <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" id="saveCfg">Save &amp; Connect</button><button class="btn" id="clearCfg">Disconnect</button></div>
-      <div id="cfgMsg" class="small" style="margin-top:8px"></div>
-    </div>
-    <div class="card">
-      <h2>2. Engine chalao</h2>
-      <div class="grid g3">
-        <button class="btn" data-run="dryrun">🧪 Dry-run<br><span class="small mut">1 test Short, upload nahi</span></button>
-        <button class="btn" data-run="daily">🎬 Daily<br><span class="small mut">agle 48 ghante</span></button>
-        <button class="btn" data-run="weekly">🧠 Weekly<br><span class="small mut">analytics + plan</span></button>
-      </div>
-      <div id="dryrunPreviewBox" style="margin:14px 0;padding:14px;border-radius:12px;background:#141414;border:1px solid #303030;">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
-          <strong style="font-size:13px;color:#fff;">Latest 1080p Video, Thumbnail, SEO &amp; Script</strong>
-          <button type="button" id="playPreviewBtn"
-             style="padding:9px 16px;border-radius:999px;background:#FF0000;color:#fff;font-weight:700;font-size:12px;border:none;cursor:pointer;">
-            ▶ Play 1080p Video (New Tab)
-          </button>
-        </div>
-        <div id="dryrunMeta" style="font-size:12px;color:#ccc;line-height:1.5;">
-          Dry-run chalane ke baad yahan Thumbnail, SEO Title, Tags aur poori Script dikhegi.
-        </div>
-      </div>
-      <h3>Recent runs</h3><div id="runs" class="small mut">—</div>
-    </div>
-    <div class="card">
-      <h2>3. ☁ 1-Click GitHub Sync (Bina ZIP khole file push karein)</h2>
-      <p class="small mut">Koi bhi updated file (<code>index.html</code>, <code>make_video.py</code>, <code>sw.js</code>) seedha phone/PC se apne GitHub repo mein push karein.</p>
-      <input type="file" id="ghPushFiles" multiple style="margin-bottom:8px">
-      <button class="btn blue" id="ghPushBtn">☁ Push Selected Files to GitHub</button>
-      <div id="ghPushMsg" class="small mut" style="margin-top:8px"></div>
-    </div>
-    <div class="card">
-      <h2>Checklist</h2>
-      <ol class="steps small">
-        <li>Repo <b>private</b> ho aur usme engine files + <code>.github/workflows/weekly.yml</code> ho.</li>
-        <li>Secrets: <code>GEMINI_API_KEY</code>, <code>YT_CLIENT_ID</code>, <code>YT_CLIENT_SECRET</code>, <code>YT_REFRESH_TOKEN</code>.</li>
-        <li>Pehle <b>Dry-run</b> chalayein: Actions run page se video artifact download karke dekhein.</li>
-        <li>Phir <b>Daily</b>. Uske baad roz 02:00 IST aur har Saturday 10:00 IST automatic chalega.</li>
-      </ol>
-      <div class="banner warn small">YouTube API project unverified ho to videos <b>private</b> reh sakte hain. Tab YouTube Studio se publish karna padega (Analytics tab mein warning dikhegi).</div>
-    </div>
-  </section>
-</main>
-
-<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
-<div id="toast"></div>
-<script>
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const LS={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-let cfg={repo:LS.get("sd_repo"),branch:LS.get("sd_branch")||"main",token:LS.get("sd_token")};
-let D={state:null,ana:null,ins:null,hist:null,runs:null,err:""};
-let weekOff=0,kindF="all",hostImg=null,upImg=null,look={t:"original",j:"original"},th={theme:"bullish"};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const IST=5.5*3600e3;
-const DAYF=new Intl.DateTimeFormat("en-IN",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Kolkata"});
-const TIMEF=new Intl.DateTimeFormat("en-IN",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
-function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2400)}
-function copy(t,l){const done=()=>toast((l||"Text")+" copied");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>fb())}else fb();function fb(){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){toast("Copy fail")}a.remove()}}
-function ago(iso){const s=(Date.now()-Date.parse(iso))/1e3;if(s<90)return"abhi";if(s<3600)return Math.round(s/60)+" min pehle";if(s<86400)return Math.round(s/3600)+" ghante pehle";return Math.round(s/86400)+" din pehle"}
-const connected=()=>cfg.repo&&cfg.token;
-const HD=a=>({Authorization:"Bearer "+cfg.token,Accept:a||"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
-async function gh(path,opt={}){const r=await fetch("https://api.github.com"+path,{cache:"no-store",...opt,headers:{...HD(),...(opt.headers||{})}});if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()}
-async function ghRaw(path,as){const r=await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}?ref=${encodeURIComponent(cfg.branch)}`,{cache:"no-store",headers:HD("application/vnd.github.raw+json")});if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}return as==="blob"?r.blob():as==="text"?r.text():r.json()}
-
-/* ---------- load ---------- */
-async function loadAll(){
-  if(!connected()){renderAll();return}
-  $("#st").className="chip";$("#st").textContent="Loading…";
-  const [state,ana,ins,hist,runs]=await Promise.all([
-    ghRaw("data/state.json").catch(e=>{D.err=e.status===401||e.status===403?"auth":D.err;return null}),
-    ghRaw("data/analytics.json").catch(()=>null),ghRaw("data/insights.json").catch(()=>null),
-    ghRaw("data/analytics_history.json").catch(()=>[]),gh(`/repos/${cfg.repo}/actions/runs?per_page=6`).catch(()=>null)]);
-  D={state,ana,ins,hist:hist||[],runs:runs&&runs.workflow_runs?runs.workflow_runs.filter(r=>!/pages build/i.test(r.name||"")):null,err:D.err};
-  renderAll();
-}
-function renderAll(){renderStatus();renderBanners();renderCalendar();renderAnalytics();renderPlan();renderHostMeta();renderRuns();if(window.scSyncScripts)window.scSyncScripts()}
-
-function renderStatus(){const c=$("#st");
-  if(!connected()){c.className="chip warn";c.textContent="Not connected";return}
-  const r=D.runs&&D.runs[0];
-  if(!r){c.className="chip";c.textContent="Connected";return}
-  if(r.status!=="completed"){c.className="chip warn";c.textContent="⏳ Engine chal raha hai";return}
-  if(r.conclusion==="success"){c.className="chip ok";c.textContent="✅ Last run OK · "+ago(r.updated_at)}else{c.className="chip bad";c.textContent="❌ Last run "+r.conclusion}
-}
-function renderBanners(){const b=[];
-  if(!connected())b.push(["info","Pehle <b>Setup &amp; Run</b> tab mein engine repo + token daalein."]);
-  else if(D.err==="auth")b.push(["bad","GitHub token ya repo access galat hai (Setup tab)."]);
-  else if(!D.state)b.push(["info","Abhi engine ka data nahi mila. Setup tab se pehle <b>Dry-run</b> / <b>Daily</b> chalayein."]);
-  const r=D.runs&&D.runs[0];if(r&&r.status==="completed"&&r.conclusion==="failure")b.push(["bad",`Last run fail hua. <a href="${esc(r.html_url)}" target="_blank" rel="noopener">Logs dekhein</a>`]);
-  if(D.state){const J=Object.values(D.state.jobs);const er=J.filter(j=>j.error);if(er.length)b.push(["warn",`⚠ ${er.length} slot mein error: ${esc(er.slice(0,2).map(j=>j.id+": "+j.error).join(" | "))}`]);
-    const w=J.filter(j=>(j.warnings||[]).length);if(w.length)b.push(["warn",`⚠ ${w.length} script mein aise numbers hain jo news items mein nahi mile. Calendar mein kholkar verify karein.`]);
-    const V=(D.ana&&D.ana.videos)||{};const lock=J.filter(j=>j.video_id&&V[j.video_id]&&V[j.video_id].privacy==="private"&&!j.scheduled);
-    if(lock.length)b.push(["warn",`🔒 ${lock.length} video private hain bina schedule ke. YouTube API audit lock ho sakta hai: Studio app se publish karein.`])}
-  $("#banners").innerHTML=b.map(x=>`<div class="banner ${x[0]}">${x[1]}</div>`).join("")}
-
-/* ---------- calendar ---------- */
-function weekRange(off){const n=new Date(Date.now()+IST);const dow=(n.getUTCDay()+6)%7;const mon=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()-dow+off*7)-IST;return[mon,mon+7*864e5]}
-const pill=(t,c)=>`<span class="pill ${c||""}">${t}</span>`;
-function renderCalendar(){const el=$("#calList");
-  if(!D.state){el.innerHTML='<div class="card mut">Data nahi hai.</div>';return}
-  const [a,b]=weekRange(weekOff);
-  const jobs=Object.values(D.state.jobs).filter(j=>{const t=Date.parse(j.publish_at);return t>=a&&t<b&&(kindF==="all"||j.kind===kindF)}).sort((x,y)=>Date.parse(x.publish_at)-Date.parse(y.publish_at));
-  if(!jobs.length){el.innerHTML='<div class="card mut">Is hafte ka plan abhi nahi bana. Daily run chalte hi ban jayega.</div>';return}
-  let html="",last="";
-  for(const j of jobs){const t=Date.parse(j.publish_at),d=DAYF.format(t);
-    if(d!==last){html+=`<div class="day">${d}</div>`;last=d}
-    const v=j.kind!=="community";
-    html+=`<button class="job ${j.kind}" data-id="${esc(j.id)}"><div><span class="kind ${j.kind}">${j.kind.toUpperCase()}</span> <span class="small mut">${TIMEF.format(t)} IST</span></div>
-      <div class="t">${esc(j.title||(j.scripted?(v?"Script ready":"Post text ready"):"Script pending"))}</div>
-      <div class="pills">${pill(j.scripted?"✍ script":"✍ pending",j.scripted?"y":"")}${v?pill(j.rendered?"🎬 video":"🎬 —",j.rendered?"y":""):""}${v?pill(j.uploaded?"⬆ uploaded":"⬆ —",j.uploaded?"y":""):""}${v?pill(j.scheduled?"🗓 scheduled":"🗓 —",j.scheduled?"y":""):""}${j.look?pill("👤 "+esc(j.look.replace(/^look_\d+_|\.jpg$/g,"").replace("_"," / ")),""):""}${(j.warnings||[]).length?pill("⚠ verify","w"):""}${j.error?pill("error","r"):""}</div></button>`}
-  el.innerHTML=html}
-async function openJob(id){const j=D.state.jobs[id];const sh=$("#sheet"),In=$("#sheetIn");
-  const t=Date.parse(j.publish_at);
-  In.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div><span class="kind ${j.kind}">${j.kind.toUpperCase()}</span> <span class="small mut">${DAYF.format(t)} · ${TIMEF.format(t)} IST</span></div><button class="btn sm" id="shClose">✕</button></div><div id="shBody" class="mut" style="margin-top:10px">Loading…</div>`;
-  sh.classList.add("on");$("#shClose").onclick=()=>sh.classList.remove("on");
-  const body=$("#shBody");
-  try{
-    if(j.kind==="community"){const tx=await ghRaw(`data/community/${id}.txt`,"text");body.className="";body.innerHTML=`<h2>Community post</h2><div class="script">${esc(tx)}</div><div style="margin-top:10px"><button class="btn pri" id="cp1">Copy post text</button></div><p class="small mut">YouTube app &gt; Create &gt; Post mein paste karein (API se community post nahi hoti).</p>`;$("#cp1").onclick=()=>copy(tx.split("\n\nSources:")[0],"Post")}
-    else{const c=await ghRaw(`data/scripts/${id}.json`);const script=(c.scenes||[]).map(s=>(s.chapter?"["+s.chapter+"]\n":"")+s.text).join("\n\n");
-      const tags=(c.hashtags||[]).map(h=>"#"+h.replace(/^#/,"")).join(" ");
-      body.className="";body.innerHTML=`<h2>${esc(c.title)}</h2>${(j.warnings||[]).map(w=>`<div class="banner warn small">⚠ ${esc(w)}</div>`).join("")}${j.error?`<div class="banner bad small">${esc(j.error)}</div>`:""}
-      <p class="small">${esc(c.description)}</p><p class="small mut">🔎 ${esc((c.keywords||[]).join(", "))}<br>${esc(tags)}</p>
-      <h3>Sources</h3>${(c.sources||[]).map(u=>`<div class="small"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.slice(0,70))}</a></div>`).join("")||'<span class="small mut">—</span>'}
-      <h3>Voiceover script</h3><div class="script">${esc(script)}</div>
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="c1">Copy title</button><button class="btn" id="c2">Copy description</button><button class="btn" id="c3">Copy script</button>${j.link?`<a class="btn pri" style="text-decoration:none" href="${esc(j.link)}" target="_blank" rel="noopener">▶ Video</a>`:""}</div>`;
-      $("#c1").onclick=()=>copy(c.title,"Title");$("#c2").onclick=()=>copy(c.description+"\n\n"+tags,"Description");$("#c3").onclick=()=>copy(script,"Script")}
-  }catch(e){body.innerHTML=j.scripted?"Script file nahi padh paye ("+esc(e.message)+")":"Script abhi bani nahi (engine agle run mein banayega)."}
-}
-
-/* ---------- analytics ---------- */
-const trunc=(s,n)=>(s||"").length>n?s.slice(0,n-1)+"…":(s||"");
-const fmt=n=>n==null?"—":Number(n).toLocaleString("en-IN");
-function rowsData(){if(!D.state)return[];const V=(D.ana&&D.ana.videos)||{};
-  return Object.values(D.state.jobs).filter(j=>j.video_id).map(j=>{const v=V[j.video_id]||{},p=(j.look||"").replace(".jpg","").split("_");
-    return{id:j.id,kind:j.kind,title:j.title,t:Date.parse(j.publish_at),hour:new Date(Date.parse(j.publish_at)+IST).getUTCHours(),turban:p.length>3?p[2]:"-",views:v.views||0,likes:v.likes||0,comments:v.comments||0,pct:v.avg_view_pct,subs:v.subs_gained,impressions:v.impressions,ctr:v.impressions_ctr,engaged:v.engaged_views,link:j.link}}).sort((a,b)=>a.t-b.t)}
-function bars(items,cls){const mx=Math.max(1,...items.map(i=>i.v));return items.map(i=>`<div class="bar ${cls||""}"><span class="l">${esc(i.l)}</span><i style="width:${Math.max(2,i.v/mx*100)}%"></i><span>${fmt(i.v)}</span></div>`).join("")}
-function line(vals,labels,color){if(vals.length<2)return'<div class="small mut">Data jama ho raha hai (har Saturday ek point judta hai).</div>';
-  const W=320,Hh=110,p=8,mx=Math.max(...vals),mn=Math.min(...vals),r=(mx-mn)||1;
-  const pts=vals.map((v,i)=>[p+i*(W-2*p)/(vals.length-1),Hh-p-(v-mn)/r*(Hh-2*p)]);
-  return`<svg viewBox="0 0 ${W} ${Hh}" width="100%"><polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts.map(x=>x.join(",")).join(" ")}"/><polygon fill="${color}22" points="${p},${Hh-p} ${pts.map(x=>x.join(",")).join(" ")} ${W-p},${Hh-p}"/></svg><div class="small mut" style="display:flex;justify-content:space-between"><span>${esc(labels[0])}: ${fmt(vals[0])}</span><span>${esc(labels[labels.length-1])}: ${fmt(vals[vals.length-1])}</span></div>`}
-function renderAnalytics(){
-  const ch=(D.ana&&D.ana.channel)||{},R=rowsData(),J=D.state?Object.values(D.state.jobs):[];
-  const up=J.filter(j=>j.uploaded).length,sc=J.filter(j=>j.scheduled).length,tv=R.reduce((s,r)=>s+r.views,0);
-  $("#kpis").innerHTML=[["Subscribers",ch.subs],["Channel views",ch.views],["Videos",ch.videos],["Avg views/video",R.length?Math.round(tv/R.length):null],["Uploaded (engine)",up],["Scheduled",sc],["Planned slots",J.length],["Errors",J.filter(j=>j.error).length]].map(k=>`<div class="kpi"><span class="small mut">${k[0]}</span><b>${fmt(k[1])}</b></div>`).join("");
-  const last=R.slice(-12).reverse();
-  $("#viewBars").innerHTML=last.length?bars(last.map(r=>({l:DAYF.format(r.t).replace(/^\w+, /,"")+" "+r.kind[0].toUpperCase(),v:r.views})),""):'<div class="small mut">Abhi koi uploaded video nahi.</div>';
-  const H=D.hist||[];$("#growth").innerHTML=`<div class="small mut">Subscribers</div>${line(H.map(h=>h.subs),H.map(h=>h.date),"#3EA6FF")}<div class="small mut" style="margin-top:10px">Total views</div>${line(H.map(h=>h.views),H.map(h=>h.date),"#FF4E45")}`;
-  const G=(key,fn)=>{const g={};R.forEach(r=>{const k=fn?fn(r[key]):r[key];(g[k]=g[k]||[]).push(r)});return Object.entries(g).map(([k,v])=>({l:k+" ("+v.length+")",v:Math.round(v.reduce((s,x)=>s+x.views,0)/v.length)}))};
-  $("#groups").innerHTML=R.length?`<h3>Type</h3>${bars(G("kind"),"b")}<h3>Publish hour (IST)</h3>${bars(G("hour",h=>h+":00"),"b")}<h3>Turban colour</h3>${bars(G("turban"),"b")}`:'<div class="small mut">Data aane par yahan dikhega.</div>';
-  $("#vtable").innerHTML=R.length?`<tr><th>Date</th><th>Type</th><th>Title</th><th>Views</th><th>Likes</th><th>Avg %</th><th>Impressions</th><th>CTR</th><th>Engaged</th><th>Subs</th></tr>`+R.slice().reverse().map(r=>`<tr><td>${DAYF.format(r.t)}</td><td>${r.kind}</td><td>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(trunc(r.title||r.id,34))}</a>`:esc(r.id)}</td><td>${fmt(r.views)}</td><td>${fmt(r.likes)}</td><td>${r.pct??"—"}</td><td>${r.impressions==null?"—":fmt(r.impressions)}</td><td>${r.ctr==null?"—":r.ctr+"%"}</td><td>${r.engaged==null?"—":fmt(r.engaged)}</td><td>${fmt(r.subs)}</td></tr>`).join(""):"";
-}
-
-/* ---------- next plan ---------- */
-function renderPlan(){const el=$("#planBox"),i=D.ins;let nx="";
-  if(D.state){const [a,b]=weekRange(1);const J=Object.values(D.state.jobs).filter(j=>{const t=Date.parse(j.publish_at);return t>=a&&t<b});
-    if(J.length){const c=k=>J.filter(j=>j.kind===k).length;nx=`<div class="card"><h2>Agla hafte ka calendar</h2><div class="grid g4"><div class="kpi"><span class="small mut">Shorts</span><b>${c("short")}</b></div><div class="kpi"><span class="small mut">Long</span><b>${c("long")}</b></div><div class="kpi"><span class="small mut">Posts</span><b>${c("community")}</b></div><div class="kpi"><span class="small mut">Scripts ready</span><b>${J.filter(j=>j.scripted).length}</b></div></div><p class="small mut">Scripts har slot se ~48 ghante pehle taaza news se banti hain.</p></div>`}}
-  if(!i){el.innerHTML=nx+`<div class="card"><h2>Next plan</h2><p class="mut">Pehla analysis Saturday ko banega (jab kuch videos par data aa jaye). Abhi chahiye to Setup tab se <b>Weekly</b> chalayein.</p></div>`;return}
-  const p=i.next_week_plan||{},li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join(""),acts=(i.action_items||[]);
-  el.innerHTML=nx+`<div class="card"><h2>Summary</h2><p>${esc(i.summary)}</p><div class="small mut">Generated: ${esc((i.generated_at||"").slice(0,16).replace("T"," "))}</div></div>
-  <div class="grid g2"><div class="card"><h3>👍 Kya chala</h3><ul>${li(i.what_worked)}</ul></div><div class="card"><h3>👎 Kya nahi chala</h3><ul>${li(i.what_didnt)}</ul></div></div>
-  <div class="card"><h2>Agle hafte ka plan</h2><p><b>Zyada:</b> ${esc([].concat(p.topics_to_emphasize||[]).join(", "))}</p><p><b>Kam:</b> ${esc([].concat(p.topics_to_avoid||[]).join(", "))}</p><p><b>Title tip:</b> ${esc(p.title_style_tip)}</p><p><b>Slots:</b> ${esc(p.best_slots_note)}</p><p><b>Experiments:</b> ${esc([].concat(p.experiments||[]).join("; "))}</p></div>
-  <div class="card"><h2>Action items</h2>${acts.map((a,k)=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;color:#eee;font-size:13px"><input type="checkbox" style="width:auto;margin-top:3px" data-ai="${k}" ${LS.get("ai_"+k+"_"+a.length)?"checked":""}> ${esc(a)}</label>`).join("")||'<span class="small mut">—</span>'}</div>`;
-  $$("[data-ai]",el).forEach(c=>c.onchange=()=>{const a=acts[c.dataset.ai];c.checked?LS.set("ai_"+c.dataset.ai+"_"+a.length,"1"):LS.del("ai_"+c.dataset.ai+"_"+a.length)})}
-
-/* ---------- looks (turban / jacket recolor, same maths as engine) ---------- */
-const TURBAN={maroon:[350,1.7,.55,0],black:[0,0,.28,0],white:[0,.04,.55,.42],mustard:[45,2,1,0],green:[140,1.4,.65,0],orange:[22,2.2,1.05,0],navy:[225,1.9,.5,0],teal:[178,1.4,.75,0],grey:[0,0,.6,.05],pink:[335,1,1.05,.05],purple:[275,1.3,.75,0]};
-const JACKET={navy:[220,.75,2.8,.02],maroon:[350,.75,2.5,.02],green:[150,.65,2.3,.02],brown:[25,.6,2.5,.02],steel_grey:[210,.06,3.6,.07],olive:[70,.55,2.4,.02]};
-const SWC={maroon:"#8b1a2b",black:"#222",white:"#ddd",mustard:"#d4a017",green:"#1f7a3a",orange:"#e8751a",navy:"#1a2a6c",teal:"#138d90",grey:"#777",pink:"#d96aa0",purple:"#6a3fa0",brown:"#6b4423",steel_grey:"#8a949e",olive:"#6b7a2a",original:"#3a3a3a"};
-function rgb2hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h/360*255,mx?d/mx*255:0,mx]}
-function hsv2rgb(h,s,v){h=h/255*360;s/=255;v/=255;const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r,g,b;if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];return[(r+m)*255,(g+m)*255,(b+m)*255]}
-function morph(m,w,h,r,mx){const t=new Uint8Array(m.length),o=new Uint8Array(m.length);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=mx?0:255;for(let k=-r;k<=r;k++){const xx=x+k;if(xx<0||xx>=w)continue;const q=m[y*w+xx];v=mx?(q>v?q:v):(q<v?q:v)}t[y*w+x]=v}
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=mx?0:255;for(let k=-r;k<=r;k++){const yy=y+k;if(yy<0||yy>=h)continue;const q=t[yy*w+x];v=mx?(q>v?q:v):(q<v?q:v)}o[y*w+x]=v}return o}
-function blurF(m,w,h,r){const t=new Float32Array(m.length),o=new Float32Array(m.length),n=2*r+1;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let k=-r;k<=r;k++){const xx=Math.min(w-1,Math.max(0,x+k));s+=m[y*w+xx]}t[y*w+x]=s/n}
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let k=-r;k<=r;k++){const yy=Math.min(h-1,Math.max(0,y+k));s+=t[yy*w+x]}o[y*w+x]=s/n/255}return o}
-function applyLook(img,tN,jN,scale){
-  const W=Math.round(img.naturalWidth*scale),Hh=Math.round(img.naturalHeight*scale);
-  const cv=document.createElement("canvas");cv.width=W;cv.height=Hh;const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(img,0,0,W,Hh);
-  if(tN==="original"&&jN==="original")return cv;
-  const id=cx.getImageData(0,0,W,Hh),px=id.data,n=W*Hh,H3=new Float32Array(n*3);
-  for(let i=0;i<n;i++){const q=rgb2hsv(px[i*4],px[i*4+1],px[i*4+2]);H3[i*3]=q[0];H3[i*3+1]=q[1];H3[i*3+2]=q[2]}
-  const out=new Uint8ClampedArray(px);
-  const paint=(m,hue,sat,vs,va,isScale)=>{for(let i=0;i<n;i++){const a=m[i];if(a<.004)continue;const hh=hue/360*255,s2=isScale?Math.min(255,H3[i*3+1]*sat):sat*255,v2=Math.min(255,Math.max(0,H3[i*3+2]*vs+va*255)),c=hsv2rgb(hh,s2,v2);
-      for(let k=0;k<3;k++)out[i*4+k]=px[i*4+k]*(1-a)+c[k]*a}};
-  if(tN!=="original"){const m=new Uint8Array(n);
-    for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const i=y*W+x;if(y<.40*Hh&&x>.28*W&&x<.65*W){const h=H3[i*3],s=H3[i*3+1],v=H3[i*3+2];if(h>120&&h<180&&s>35&&v>50)m[i]=255}}
-    const mk=blurF(morph(morph(m,W,Hh,Math.max(1,Math.round(4*scale)),1),W,Hh,Math.max(1,Math.round(2*scale)),0),W,Hh,Math.max(1,Math.round(1.5*scale)));
-    const t=TURBAN[tN];paint(mk,t[0],t[1],t[2],t[3],true)}
-  if(jN!=="original"){const oc=document.createElement("canvas");oc.width=W;oc.height=Hh;const o2=oc.getContext("2d",{willReadFrequently:true}),f=W/1448,g=Hh/1086;
-    o2.fillStyle="#000";o2.fillRect(0,0,W,Hh);o2.fillStyle="#fff";o2.beginPath();
-    [[350,545],[480,522],[610,505],[850,505],[1010,522],[1140,545],[1190,600],[1232,700],[1272,800],[1312,900],[1336,1000],[1342,1086],[62,1086],[70,1000],[130,900],[215,800],[270,740],[295,700],[322,620]].forEach((p,k)=>k?o2.lineTo(p[0]*f,p[1]*g):o2.moveTo(p[0]*f,p[1]*g));o2.closePath();o2.fill();
-    o2.fillStyle="#000";[[640,500,832,1086],[525,935,815,1086],[815,985,915,1086]].forEach(r=>o2.fillRect(r[0]*f,r[1]*g,(r[2]-r[0])*f,(r[3]-r[1])*g));
-    const pd=o2.getImageData(0,0,W,Hh).data,m=new Uint8Array(n);for(let i=0;i<n;i++)if(pd[i*4]>127&&H3[i*3+2]<110)m[i]=255;
-    const mk=blurF(m,W,Hh,Math.max(1,Math.round(1.2*scale)));const j=JACKET[jN];paint(mk,j[0],j[1],j[2],j[3],false)}
-  cx.putImageData(new ImageData(out,W,Hh),0,0);return cv}
-
-let hostLoading=null;
-function ensureHost(){if(hostImg)return Promise.resolve(hostImg);if(hostLoading)return hostLoading;
-  hostLoading=(async()=>{if(!connected())throw new Error("Not connected");const b=await ghRaw("host.png","blob");const u=URL.createObjectURL(b);const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});hostImg=im;return im})().finally(()=>hostLoading=null);return hostLoading}
-function buildSwatches(){const mk=(el,names,key)=>{el.innerHTML=["original",...names].map(n=>`<button data-n="${n}" class="${look[key]===n?"on":""}" style="background:${SWC[n]}">${n.replace("_"," ")}</button>`).join("");$$("button",el).forEach(b=>b.onclick=()=>{look[key]=b.dataset.n;buildSwatches();drawHost();drawThumb()})};
-  mk($("#turbanSw"),Object.keys(TURBAN),"t");mk($("#jacketSw"),Object.keys(JACKET),"j")}
-let hostTimer;
-function drawHost(){clearTimeout(hostTimer);hostTimer=setTimeout(async()=>{const msg=$("#hostMsg");const cv=$("#hostCanvas"),c=cv.getContext("2d");
-  try{const im=hostImg||await ensureHost();msg.textContent="";const r=applyLook(im,look.t,look.j,.5);cv.width=r.width;cv.height=r.height;c.drawImage(r,0,0)}
-  catch(e){msg.innerHTML=(connected()?"Repo se <code>host.png</code> nahi mili. ":"Connect karein ya preview ke liye photo chunein: ")+'<input type="file" id="hostUp" accept="image/*" style="margin-top:8px">';const f=$("#hostUp");if(f)f.onchange=()=>loadLocal(f.files[0],true)}},30)}
-function loadLocal(file,toHost){if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{if(toHost){hostImg=im;drawHost();drawThumb()}else{upImg=im;drawThumb()}};im.src=u}
-function renderHostMeta(){const r=(D.state&&D.state.recent_looks)||[];$("#recentLooks").innerHTML=r.length?r.slice().reverse().map(x=>pill(esc(x.replace(/^look_\d+_|\.jpg$/g,"").replace("_"," / ")))).join(" "):"Abhi koi video nahi bana."}
-
-/* ---------- thumbnail ---------- */
-const THEMES={bullish:["#06261a","#22c55e"],gold:["#221804","#facc15"],alert:["#2e080a","#ef4444"],blue:["#061434","#3b82f6"]};
-function hexA(h,a){const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
-function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-let thTimer;
-function drawThumb(){clearTimeout(thTimer);thTimer=setTimeout(()=>{const cv=$("#thCanvas"),c=cv.getContext("2d"),W=1280,H=720,[bg,acc]=THEMES[th.theme];
-  c.fillStyle=bg;c.fillRect(0,0,W,H);const g=c.createRadialGradient(950,380,30,950,380,430);g.addColorStop(0,hexA(acc,.5));g.addColorStop(1,hexA(acc,0));c.fillStyle=g;c.fillRect(0,0,W,H);
-  let src=null;if($("#thSrc").value==="upload")src=upImg&&(()=>{const o=document.createElement("canvas");o.width=upImg.naturalWidth;o.height=upImg.naturalHeight;o.getContext("2d").drawImage(upImg,0,0);return o})();
-  else if(hostImg)src=applyLook(hostImg,look.t,look.j,1);
-  if(src){const iw=src.width,ih=src.height,sx=iw*.18,sw=iw*.62,sh=ih*.8,cw=sw*H/sh,off=document.createElement("canvas");off.width=Math.round(cw);off.height=H;const o=off.getContext("2d");o.drawImage(src,sx,0,sw,sh,0,0,cw,H);
-    o.globalCompositeOperation="destination-in";const fg=o.createLinearGradient(0,0,cw,0);fg.addColorStop(0,"rgba(0,0,0,0)");fg.addColorStop(Math.min(1,170/cw),"rgba(0,0,0,1)");fg.addColorStop(1,"rgba(0,0,0,1)");o.fillStyle=fg;o.fillRect(0,0,cw,H);c.drawImage(off,W-cw+40,0)}
-  let pts=[[50,690],[200,640],[300,665],[470,560],[560,590],[700,470]];const al=th.theme==="alert";if(al)pts=pts.map(p=>[p[0],1160-p[1]]);
-  c.strokeStyle=acc;c.lineWidth=10;c.lineJoin="round";c.lineCap="round";c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
-  const e=pts[5],sg=al?-1:1;c.fillStyle=acc;c.beginPath();c.moveTo(e[0],e[1]);c.lineTo(e[0]-50,e[1]+8*sg);c.lineTo(e[0]-12,e[1]+42*sg);c.closePath();c.fill();
-  const words=($("#thText").value||"S DEEP").toUpperCase().split(/\s+/).filter(Boolean);let lines=[],sz=56;
-  for(sz=150;sz>=56;sz-=6){c.font=`900 ${sz}px Inter,"Segoe UI",Arial,sans-serif`;lines=[];let cur="";for(const w of words){const t=(cur+" "+w).trim();if(c.measureText(t).width<=640)cur=t;else{if(cur)lines.push(cur);cur=w}}if(cur)lines.push(cur);
-    if(lines.length<=3&&lines.every(l=>c.measureText(l).width<=640)&&lines.length*sz*1.08<=430)break}
-  c.textBaseline="top";c.lineJoin="round";let y=150+(430-lines.length*sz*1.08)/2;
-  lines.forEach((l,i)=>{c.lineWidth=18;c.strokeStyle="#000";c.strokeText(l,50,y);c.fillStyle=(i%2===1||lines.length===1)?acc:"#fff";c.fillText(l,50,y);y+=sz*1.08});
-  const bt=($("#thBadge").value||"S DEEP").toUpperCase().slice(0,16);c.font='800 40px Inter,"Segoe UI",Arial,sans-serif';c.textBaseline="middle";const bw=c.measureText(bt).width+50;
-  c.fillStyle=acc;rr(c,48,40,bw,72,16);c.fill();c.fillStyle="#000";c.textAlign="center";c.fillText(bt,48+bw/2,78);
-  c.textAlign="right";c.font='800 46px Inter,"Segoe UI",Arial,sans-serif';c.lineWidth=10;c.strokeStyle="#000";c.strokeText("S DEEP",W-40,H-36);c.fillStyle="#fff";c.fillText("S DEEP",W-40,H-36);c.textAlign="left";
-  c.strokeStyle=acc;c.lineWidth=8;c.strokeRect(4,4,W-8,H-8)},40)}
-function initThumb(){$("#thTheme").innerHTML=Object.keys(THEMES).map(k=>`<button data-n="${k}" class="${th.theme===k?"on":""}" style="background:${THEMES[k][1]}33">${k}</button>`).join("");
-  $$("#thTheme button").forEach(b=>b.onclick=()=>{th.theme=b.dataset.n;initThumb();drawThumb()});
-  ["thText","thBadge"].forEach(i=>$("#"+i).oninput=drawThumb);
-  $("#thSrc").onchange=()=>{const u=$("#thSrc").value==="upload";$("#thFile").style.display=u?"block":"none";if(u&&!upImg)$("#thFile").click();drawThumb()};
-  $("#thFile").onchange=()=>loadLocal($("#thFile").files[0],false);
-  $("#thDl").onclick=()=>{$("#thCanvas").toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="thumbnail.png";a.click()},"image/png")};drawThumb()}
-
-/* ---------- setup / runs ---------- */
-function renderRuns(){const el=$("#runs");if(!D.runs){el.textContent=connected()?"Abhi koi run nahi.":"Connect karein.";return}
-  el.innerHTML=D.runs.map(r=>{const ic=r.status!=="completed"?"⏳":r.conclusion==="success"?"✅":"❌";return`<div style="margin:6px 0">${ic} <a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.event==="schedule"?"scheduled":"manual")} · ${esc(r.display_title||r.name)}</a> <span class="mut">· ${ago(r.created_at)}</span></div>`}).join("")||"—"}
-async function runMode(mode){if(!connected())return toast("Pehle connect karein");
-  toast("Starting " + mode + "…");
-  try{await gh(`/repos/${cfg.repo}/actions/workflows/weekly.yml/dispatches`,{method:"POST",body:JSON.stringify({ref:cfg.branch,inputs:{mode}})});toast("Start ho gaya ✔ (5-30 min)");setTimeout(loadAll,6000)}
-  catch(e){toast("Fail: "+e.message+(e.status===404?" (weekly.yml path/branch check karein)":e.status===403?" (token mein Actions: write chahiye)":""))}}
-function initSetup(){$("#repo").value=cfg.repo;$("#branch").value=cfg.branch;$("#token").value=cfg.token;
-  $("#saveCfg").onclick=async()=>{cfg={repo:$("#repo").value.trim(),branch:$("#branch").value.trim()||"main",token:$("#token").value.trim()};LS.set("sd_repo",cfg.repo);LS.set("sd_branch",cfg.branch);LS.set("sd_token",cfg.token);
-    const m=$("#cfgMsg");m.textContent="Check ho raha hai…";try{const r=await gh("/repos/"+cfg.repo);m.innerHTML=`✅ Connected: <b>${esc(r.full_name)}</b> (${r.private?"private ✔":"<span style='color:#FF8A83'>PUBLIC: data sabko dikhega, private kar dein</span>"})`;hostImg=null;loadAll()}catch(e){m.innerHTML="❌ "+esc(e.message)+" — repo naam / token / permissions check karein"}};
-  $("#clearCfg").onclick=()=>{["sd_repo","sd_token","sd_branch"].forEach(LS.del);cfg={repo:"",branch:"main",token:""};D={state:null,ana:null,ins:null,hist:[],runs:null,err:""};initSetup();renderAll();toast("Disconnected")};
-  $$("[data-run]").forEach(b=>b.onclick=()=>runMode(b.dataset.run))}
-
-/* ---------- wiring ---------- */
-$$("#tabs button").forEach(b=>b.onclick=()=>{$$("#tabs button").forEach(x=>x.classList.toggle("on",x===b));$$(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.tab));
-  if(b.dataset.tab==="host")drawHost();if(b.dataset.tab==="thumb"){ensureHost().then(drawThumb).catch(()=>{});drawThumb()}window.scrollTo(0,0)});
-$$("#weekSeg button").forEach(b=>b.onclick=()=>{weekOff=+b.dataset.w;$$("#weekSeg button").forEach(x=>x.classList.toggle("on",x===b));renderCalendar()});
-$$("#kindSeg button").forEach(b=>b.onclick=()=>{kindF=b.dataset.k;$$("#kindSeg button").forEach(x=>x.classList.toggle("on",x===b));renderCalendar()});
-$("#calList").onclick=e=>{const j=e.target.closest(".job");if(j)openJob(j.dataset.id)};
-$("#sheet").onclick=e=>{if(e.target.id==="sheet")$("#sheet").classList.remove("on")};
-$("#refreshBtn").onclick=()=>{toast("Refresh…");loadAll()};
-let deferred=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("#installBtn").style.display="inline-block"});
-$("#installBtn").onclick=async()=>{if(deferred){deferred.prompt();deferred=null;$("#installBtn").style.display="none"}};
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-buildSwatches();initThumb();initSetup();loadAll();
-</script>
-
-<script>
-(function(){
-  const btn = document.getElementById("playPreviewBtn");
-  if (btn) {
-    btn.addEventListener("click", function() {
-      window.open("data/dryrun_preview.mp4", "_blank", "noopener");
-    });
-  }
-  fetch("data/dryrun_preview.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
-    if (!d) return;
-    const box = document.getElementById("dryrunMeta");
-    const tags = (d.tags || []).join(", ");
-    const hash = (d.hashtags || []).join(" ");
-    const scriptTxt = (d.scenes || []).map(sc => sc.text || "").join(" ");
-    box.innerHTML = `
-      <div style="margin-bottom:8px;"><img src="data/dryrun_preview.jpg" alt="Thumbnail" style="max-width:320px;width:100%;border-radius:8px;border:1px solid #333;" onerror="this.style.display='none'"></div>
-      <div><strong>Title:</strong> ${d.title || ""}</div>
-      <div style="color:#3EA6FF;margin-top:4px;"><strong>Tags:</strong> ${tags}</div>
-      <div style="color:#aaa;margin-top:2px;"><strong>Hashtags:</strong> ${hash}</div>
-      <div style="margin-top:8px;padding:8px;background:#0f0f0f;border-radius:8px;color:#e5e5e5;"><strong>Script:</strong> ${scriptTxt}</div>
-    `;
-  }).catch(() => {});
-})();
-</script>
-
-
-
-
-<script>
-(function(){
-  const STYLE_3D = "Photorealistic 3D animated storytelling style, Pixar and Unreal Engine 5 cinematic realism, smooth character movement, natural body language, realistic facial expressions and lip-sync, authentic Indian characters and environments, 16:9 widescreen Full HD 1080p, no text overlay, no collage";
-  const DEFAULT_NEG = "static image, slideshow, zoom only, collage, split screen, grid, text overlay, watermark, deformed hands, extra fingers, distorted face, 2d flat cartoon, blurry, low resolution";
-
-  const CHAR_ARCHETYPES = [
-    {id:"arjun",name:"Arjun",age:"32",role:"Indian Retail Investor",face:"Warm expressive brown eyes, rounded jawline, light trimmed beard, thin round-framed glasses",hairstyle:"Short neat dark black hair",skin_tone:"Warm medium-brown Indian skin tone",body_type:"Lean-medium Indian male build",outfit:"Casual navy blue cotton linen shirt with rolled sleeves",keywords:/\b(aap|you|investor|retail|sip|portfolio|salary|middle class|aam aadmi|demat|trading|profit|loss|paisa|ghar|emi)\b/i},
-    {id:"meera",name:"Meera",age:"30",role:"Indian Financial Analyst",face:"Sharp attentive dark eyes, confident calm expression, oval face",hairstyle:"Shoulder-length wavy dark black hair",skin_tone:"Wheatish-brown Indian skin tone",body_type:"Slim poised Indian female build",outfit:"Tailored charcoal blazer over an ivory kurta top",keywords:/\b(rbi|sebi|analyst|report|data|chart|sensex|nifty|gdp|inflation|cpi|fii|dii|market|stock|index|rate|expert)\b/i},
-    {id:"vikram",name:"Vikram",age:"45",role:"Indian Corporate Executive",face:"Strong clean-shaven jawline, seasoned focused eyes",hairstyle:"Salt-and-pepper neatly side-parted hair",skin_tone:"Warm olive-brown Indian skin tone",body_type:"Broad-shouldered upright Indian male build",outfit:"Dark charcoal tailored suit with a crisp white shirt",keywords:/\b(bank|ceo|company|corporate|psu|ipo|rupee|dollar|govt|government|policy|fund|crore|lakh|billion|trillion)\b/i},
-    {id:"priya",name:"Priya",age:"29",role:"Indian Household Planner",face:"Gentle warm smile, expressive dark eyes, soft rounded cheeks",hairstyle:"Long dark hair tied in a neat low ponytail",skin_tone:"Warm golden-brown Indian skin tone",body_type:"Medium graceful Indian female build",outfit:"Pastel teal cotton kurti with minimal silver earrings",keywords:/\b(family|home|gold|wedding|kitchen|parents|kids|education|rent|budget|savings|bachat|kharcha)\b/i}
-  ];
-
-  const ENVS = [
-    "Modern Mumbai financial workspace overlooking Dalal Street BSE skyline",
-    "Warm realistic middle-class Indian apartment living room with wooden furniture and balcony",
-    "Sleek Bengaluru corporate meeting room with glass walls and city view",
-    "Cozy Indian home study desk with laptop, family photo frame and books"
-  ];
-  const CAMS = [
-    "Slow cinematic dolly push-in at eye level with shallow depth of field",
-    "Smooth horizontal tracking pan across the room",
-    "Three-quarter medium shot with subtle handheld breathing motion",
-    "Over-the-shoulder shot pivoting toward glowing financial data screen",
-    "Wide establishing shot slowly zooming toward the speaker"
-  ];
-  const LIGHTS = [
-    "Warm golden-hour Indian sunlight with soft volumetric rim light",
-    "Dramatic moody amber and cool cyan monitor glow",
-    "Crisp natural daylight with soft cinematic studio fill",
-    "Warm indoor tungsten lamp light with subtle dusk contrast"
-  ];
-
-  let scState = { scriptId:"__dryrun__", title:"", rawText:"", rawScenes:null, characters:[], scenes:[], completeVideoUrl:"" };
-  let pollTimer = null;
-
-  function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return(Math.abs(h)%899999)+100000;}
-  function saveScState(){try{LS.set("sd_3d_scenes_v1",JSON.stringify({...scState,characters:scState.characters.map(c=>({...c,refDataUrl:""})),scenes:scState.scenes.map(s=>({...s,videoBlobUrl:""}))}));}catch(e){}}
-  function loadScState(){try{const r=LS.get("sd_3d_scenes_v1");if(r){const p=JSON.parse(r);if(p&&typeof p==="object")scState={...scState,...p};}}catch(e){}}
-
-  function syncScriptDropdown(){
-    const sel=$("#scScriptSel");if(!sel)return;
-    const prev=sel.value||scState.scriptId;
-    let opts=`<option value="__dryrun__">Latest Dry-run Script (data/dryrun_preview.json)</option>`;
-    if(D.state&&D.state.jobs){
-      const jobs=Object.values(D.state.jobs).filter(j=>j.scripted&&j.kind!=="community").sort((a,b)=>Date.parse(b.publish_at||0)-Date.parse(a.publish_at||0));
-      for(const j of jobs)opts+=`<option value="${esc(j.id)}">${esc(j.kind.toUpperCase())} · ${esc(j.title||j.id)}</option>`;
-    }
-    opts+=`<option value="__custom__">Custom / Pasted Script</option>`;
-    sel.innerHTML=opts;
-    if([...sel.options].some(o=>o.value===prev))sel.value=prev;
-  }
-  window.scSyncScripts=syncScriptDropdown;
-
-  async function fetchSelectedScript(){
-    const id=$("#scScriptSel").value;scState.scriptId=id;
-    if(id==="__custom__"){toast("Custom script box mein paste karein");return;}
-    toast("Script fetch ho rahi hai…");
-    try{
-      let data=null;
-      if(id==="__dryrun__"){
-        if(connected())data=await ghRaw("data/dryrun_preview.json").catch(()=>null);
-        if(!data){const r=await fetch("data/dryrun_preview.json?t="+Date.now());if(r.ok)data=await r.json();}
-      }else{
-        if(!connected())throw new Error("GitHub se connect karein");
-        data=await ghRaw(`data/scripts/${id}.json`);
-      }
-      if(!data)throw new Error("Script file nahi mili");
-      scState.title=data.title||id;
-      scState.rawScenes=Array.isArray(data.scenes)?data.scenes:null;
-      scState.rawText=(data.scenes||[]).map(s=>(s.chapter?`[${s.chapter}] `:"")+(s.text||"")).join("\n\n").trim();
-      saveScState();renderScenesUI();toast("Existing script loaded ✔");
-      syncFromCloudManifest(true);
-    }catch(e){toast("Fetch fail: "+e.message);}
-  }
-
-  function loadSampleStory(){
-    scState.scriptId="__sample__";
-    scState.title="FII Entry in Dalal Street: Arjun & Meera Explain";
-    scState.rawScenes=null;
-    scState.rawText=[
-      "Narration: Aaj Mumbai ke Dalal Street par ek bada twist aaya hai — FIIs ne ek hi din mein 10,308 crore rupaye ki buying ki hai.",
-      "Arjun: Meera, pichle 2 mahine se market gir raha tha, maine socha apni SIP rok doon. Kya ab rally wapas aa gayi?",
-      "Meera: Arjun, panic mat karo! RBI ki 5.50% repo rate stability aur 7.6% GDP growth ne market ka confidence wapas laya hai.",
-      "Arjun: Lekin kya mujhe abhi saara paisa ek saath laga dena chahiye?",
-      "Meera: Bilkul nahi! Disciplined SIP aur asset allocation par tike rehna hi long-term wealth banata hai."
-    ].join("\n\n");
-    $("#scScriptSel").value="__custom__";
-    saveScState();renderScenesUI();toast("Sample 3D storytelling script loaded");
-  }
-
-  function detectCharacters(text){
-    const chars=[];
-    for(const a of CHAR_ARCHETYPES){
-      if(a.keywords.test(text)||new RegExp("\\b"+a.name+"\\b","i").test(text)){
-        const seed=hashSeed("sdeep_char_"+a.id);
-        const idLock=`${a.name} (${a.age}yo Indian ${a.role}, ${a.skin_tone}, ${a.face}, ${a.hairstyle}, ${a.body_type}, wearing ${a.outfit})`;
-        chars.push({...a,seed,identity_lock:idLock,refDataUrl:"",refStatus:"idle"});
-      }
-    }
-    if(!chars.length){
-      const a=CHAR_ARCHETYPES[0],seed=hashSeed("sdeep_char_"+a.id);
-      chars.push({...a,seed,identity_lock:`${a.name} (${a.age}yo Indian ${a.role}, ${a.skin_tone}, ${a.face}, ${a.hairstyle}, ${a.body_type}, wearing ${a.outfit})`,refDataUrl:"",refStatus:"idle"});
-    }
-    return chars;
-  }
-
-  function breakdownScenes(){
-    const raw=$("#scRawText").value.trim(),title=$("#scTitle").value.trim()||"S DEEP 3D Story";
-    if(!raw){toast("Pehle existing script load ya paste karein");return;}
-    scState.title=title;scState.rawText=raw;
-    const chars=detectCharacters(title+"\n"+raw);
-    scState.characters=chars;
-
-    const blocks=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean);
-    const merged=[];
-    for(const b of blocks){
-      const wc=b.split(/\s+/).length;
-      if(merged.length&&!/^[A-Za-z]+:\s/.test(b)&&(wc<12||merged[merged.length-1].split(/\s+/).length<12)&&(merged[merged.length-1].split(/\s+/).length+wc<=40)){
-        merged[merged.length-1]+=" "+b;
-      }else merged.push(b);
-    }
-
-    scState.scenes=merged.map((txt,i)=>{
-      const wc=txt.split(/\s+/).length;
-      const dur=Math.max(5,Math.min(10,Math.round(wc/3.2)));
-      const dlgMatch=txt.match(/^([A-Za-z]+):\s*(.+)$/);
-      const isNarr=dlgMatch&&dlgMatch[1].toLowerCase()==="narration";
-      const dialogues=(dlgMatch&&!isNarr)?[{speaker:dlgMatch[1],line:dlgMatch[2]}]:[];
-      const narration=isNarr?dlgMatch[2]:(dialogues.length?"":txt);
-      const cMain=chars.find(c=>dialogues.length&&c.name.toLowerCase()===dialogues[0].speaker.toLowerCase())||chars[i%chars.length];
-      const cPresent=[cMain.name];
-      if(chars.length>1&&i%2===1&&!cPresent.includes(chars[(i+1)%chars.length].name))cPresent.push(chars[(i+1)%chars.length].name);
-
-      const actions=`${cMain.name} speaks with natural head movements, realistic lip-sync and expressive hand gestures`;
-      const bg=ENVS[i%ENVS.length],cam=CAMS[i%CAMS.length],light=LIGHTS[i%LIGHTS.length];
-      const anim3d=`Continuous ${dur}s 3D character animation: natural blinking, lip-sync, torso breathing, subtle cloth physics, and ${cam.toLowerCase()}.`;
-      const locked=chars.filter(c=>cPresent.includes(c.name)).map(c=>c.identity_lock).join("; ");
-      const prompt=`${STYLE_3D}. Characters: ${locked}. Action: ${actions}. Environment: ${bg}. Camera: ${cam}. Lighting: ${light}.`;
-      return {
-        scene_number:i+1,title:`Scene ${i+1}`,duration_sec:dur,characters_present:cPresent,
-        actions_and_expressions:actions,narration,dialogues,location_and_background:bg,
-        camera_angle_and_movement:cam,lighting_and_atmosphere:light,animation_3d_instructions:anim3d,
-        video_prompt:prompt,negative_prompt:DEFAULT_NEG,selected:true,status:"queued",retry_count:0,error:"",video_path:"",videoBlobUrl:""
-      };
-    });
-    saveScState();renderScenesUI();
-    toast(`${scState.scenes.length} scenes & ${chars.length} permanent character profiles ready ✔`);
-  }
-
-  async function genCharRef(i){
-    const c=scState.characters[i];if(!c)return;
-    c.refStatus="generating";renderCharacters();
-    const p=`${STYLE_3D}, character reference portrait of ${c.identity_lock}, neutral studio background, centered head and shoulders, single character`;
-    const u=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=512&height=512&nologo=true&seed=${c.seed}`;
-    try{
-      const r=await fetch(u,{mode:"cors"});if(!r.ok)throw new Error("HTTP "+r.status);
-      const b=await r.blob();
-      c.refDataUrl=URL.createObjectURL(b);c.refStatus="ready";
-    }catch(e){c.refStatus="error";}
-    renderCharacters();
-  }
-  async function genAllCharRefs(){for(let i=0;i<scState.characters.length;i++)await genCharRef(i);toast("Character references updated");}
-
-  async function triggerBackendWorkflow(action, sceneNums){
-    if(!connected()){toast("Backend video generation ke liye pehle Setup tab mein GitHub se connect karein");return;}
-    const inputs={
-      script_id: scState.scriptId||"__dryrun__",
-      action,
-      scene_numbers: sceneNums||"",
-      resolution: $("#scExpRes").value||"1080p",
-      aspect_ratio: $("#scExpAspect").value||"16:9",
-      include_narration: $("#scExpNarr").value||"true",
-      include_bgm: $("#scExpBgm").value||"false"
-    };
-    toast("Backend 3D Video job start ho raha hai…");
-    try{
-      await gh(`/repos/${cfg.repo}/actions/workflows/scene_videos.yml/dispatches`,{method:"POST",body:JSON.stringify({ref:cfg.branch,inputs})});
-      toast("Job started ✔ Cloud progress sync ho raha hai…");
-      clearInterval(pollTimer);
-      pollTimer=setInterval(()=>syncFromCloudManifest(true),7000);
-      setTimeout(()=>syncFromCloudManifest(true),4000);
-    }catch(e){
-      toast("Dispatch fail: "+e.message+(e.status===404?" (.github/workflows/scene_videos.yml repo mein upload karein)":""));
-    }
-  }
-
-  async function syncFromCloudManifest(silent){
-    if(!connected()){if(!silent)toast("GitHub se connect karein");return;}
-    const sid=scState.scriptId||"__dryrun__";
-    try{
-      const m=await ghRaw(`data/scene_videos/${sid}/manifest.json`);
-      if(!m||!Array.isArray(m.scenes))return;
-      if(Array.isArray(m.characters)&&m.characters.length)scState.characters=m.characters;
-      scState.scenes=m.scenes.map(s=>({...s,selected:true,videoBlobUrl:""}));
-      if(m.complete_video_path){
-        try{const vb=await ghRaw(m.complete_video_path,"blob");scState.completeVideoUrl=URL.createObjectURL(vb);}catch(e){}
-      }
-      for(const s of scState.scenes){
-        if(s.status==="ready"&&s.video_path){
-          try{const vb=await ghRaw(s.video_path,"blob");s.videoBlobUrl=URL.createObjectURL(vb);}catch(e){}
-        }
-      }
-      renderScenesUI();
-      if(!silent)toast("Cloud status synced ✔");
-    }catch(e){if(!silent)toast("Abhi cloud mein is script ke videos nahi hain");}
-  }
-
-  function updateProgress(){
-    const wrap=$("#scProgressWrap");
-    if(!scState.scenes.length){wrap.style.display="none";return;}
-    wrap.style.display="block";
-    const total=scState.scenes.length;
-    const ready=scState.scenes.filter(s=>s.status==="ready"&&s.videoBlobUrl).length;
-    const gen=scState.scenes.filter(s=>s.status==="generating").length;
-    $("#scProgressTxt").textContent=`${ready} / ${total} scene videos ready`+(gen?` (${gen} generating…)`:``);
-    $("#scProgressBar").style.width=Math.round((ready/total)*100)+"%";
-  }
-
-  function renderCharacters(){
-    const card=$("#scCharCard"),list=$("#scCharList");
-    if(!scState.characters.length){card.style.display="none";return;}
-    card.style.display="block";
-    list.innerHTML=scState.characters.map((c,i)=>`
-      <div class="sc-char">
-        ${c.refDataUrl?`<img src="${esc(c.refDataUrl)}" alt="${esc(c.name)}">`:`<div style="width:68px;height:68px;border-radius:10px;background:#111;border:1px solid #333;display:grid;place-items:center;font-size:11px;color:#888;flex:none">${c.refStatus==="generating"?"⏳":"Ref"}</div>`}
-        <div style="flex:1;min-width:0">
-          <div style="font-weight:700;font-size:13px">${esc(c.name)} <span class="small mut">· Age ${esc(c.age)} · ${esc(c.role)}</span></div>
-          <div class="small mut" style="margin:3px 0;line-height:1.35"><b>Face:</b> ${esc(c.face)}<br><b>Hair/Skin:</b> ${esc(c.hairstyle)}, ${esc(c.skin_tone)}<br><b>Body/Outfit:</b> ${esc(c.body_type)}, ${esc(c.outfit)}</div>
-          <button class="btn sm" data-crefi="${i}" style="margin-top:4px">${c.refStatus==="generating"?"⏳ Generating…":"🎨 Gen Ref"}</button>
-        </div>
-      </div>`).join("");
-    $$("[data-crefi]",list).forEach(b=>b.onclick=()=>genCharRef(+b.dataset.crefi));
-  }
-
-  function renderScenesDashboard(){
-    const el=$("#scDashboard"),exp=$("#scExportCard");
-    if(!scState.scenes.length){
-      exp.style.display="none";
-      el.innerHTML=`<div class="card mut small">Existing script select karke <b>🧠 Breakdown Script &amp; Characters</b> dabayein.</div>`;
-      updateProgress();return;
-    }
-    exp.style.display="block";
-    if(scState.completeVideoUrl){
-      $("#scDlCompleteBtn").style.display="inline-block";
-      $("#scCompleteBox").innerHTML=`<video controls playsinline style="width:100%;border-radius:12px;background:#000" src="${esc(scState.completeVideoUrl)}"></video>`;
-    }
-    el.innerHTML=scState.scenes.map((s,i)=>{
-      const pill=s.status==="ready"&&s.videoBlobUrl?`<span class="pill y">✅ Ready</span>`
-        :s.status==="generating"?`<span class="pill w">⏳ Generating…</span>`
-        :s.status==="api_not_configured"?`<span class="pill w">⚠ API Key Required (Backend)</span>`
-        :s.status==="failed"?`<span class="pill r">❌ Failed (retry ${s.retry_count||0})</span>`
-        :`<span class="pill">Queued</span>`;
-      const dlgTxt=(s.dialogues||[]).map(d=>`${d.speaker}: "${d.line}"`).join("\n");
-      return `
-      <div class="sc-card">
-        <div class="sc-head">
-          <input type="checkbox" data-ssel="${i}" ${s.selected?"checked":""} style="width:auto;margin:0">
-          <span class="sc-num">Scene ${s.scene_number}</span>
-          <strong style="font-size:13px">${esc(s.title)}</strong>
-          <span class="pill">${s.duration_sec}s · 1080p 16:9</span>
-          ${pill}
-          <div style="margin-left:auto;display:flex;gap:4px">
-            <button class="btn sm" data-sup="${i}" title="Move Up">↑</button>
-            <button class="btn sm" data-sdn="${i}" title="Move Down">↓</button>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2" id="inspDesc"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3 text-xs">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400 text-[11px]">Module / File</div>
+            <div class="font-mono text-emerald-400 mt-0.5" id="inspModule"></div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400 text-[11px]">Free Tool / API</div>
+            <div class="text-slate-200 mt-0.5" id="inspTool"></div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400 text-[11px]">Output Artifact</div>
+            <div class="font-mono text-amber-300 mt-0.5" id="inspOutput"></div>
           </div>
         </div>
-        <div class="sc-prev">
-          ${s.videoBlobUrl?`<video controls playsinline style="width:100%;height:100%;object-fit:cover" src="${esc(s.videoBlobUrl)}"></video>`
-            :`<div style="padding:16px;text-align:center" class="small mut">${s.error?`<b>Backend Status:</b> ${esc(s.error)}`:"Real 3D MP4 clip abhi generate nahi hua. Backend par <b>🎬 Generate All Videos</b> chalayein (fake preview nahi dikhaya jata)."}</div>`}
+      </div>
+    </section>
+
+    <!-- TAB 2: HOOK BANK -->
+    <section id="tab-hooks" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base">Winning Hook Bank (<code class="text-xs text-cyan-400">data/hook-bank.json</code>)</h2>
+            <p class="text-xs text-slate-400">Outlier Shorts (&gt;= 3x channel median) se extracted Hinglish finance hooks.</p>
+          </div>
+          <input id="hookSearch" type="text" placeholder="Search hooks (e.g. RBI, Nifty)..." class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-emerald-500" />
         </div>
-        <div class="sc-meta">
-          <div class="sc-box"><b>Narration</b>${esc(s.narration||"—")}</div>
-          <div class="sc-box"><b>Character Dialogues</b>${esc(dlgTxt||"—")}</div>
-          <div class="sc-box"><b>Characters &amp; Actions</b>${esc((s.characters_present||[]).join(", "))} — ${esc(s.actions_and_expressions)}</div>
-          <div class="sc-box"><b>Location &amp; Lighting</b>${esc(s.location_and_background)} · ${esc(s.lighting_and_atmosphere)}</div>
-          <div class="sc-box"><b>Camera Movement</b>${esc(s.camera_angle_and_movement)}</div>
-          <div class="sc-box"><b>3D Animation Instructions</b>${esc(s.animation_3d_instructions)}</div>
+
+        <form id="addHookForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800">
+          <input id="newHookText" type="text" required placeholder="Naya Hinglish hook likhein..." class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm" />
+          <input id="newHookRatio" type="number" step="0.1" min="1" value="3.5" placeholder="Multiplier (e.g. 3.5)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm" />
+          <button type="submit" class="px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm">+ Add Hook</button>
+        </form>
+
+        <div id="hookList" class="space-y-2.5 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: APPROVALS & QA -->
+    <section id="tab-qa" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 class="font-bold text-base">1-Tap Approval & Contact-Sheet QA</h2>
+          <p class="text-xs text-slate-400">FFmpeg 3×3 frame check, -14 LUFS loudness check, aur Telegram approval queue.</p>
         </div>
-        <div data-seditbox="${i}" style="display:none;margin-top:8px">
-          <label>Duration (5-10 sec)</label><input type="number" min="5" max="10" value="${s.duration_sec}" data-sdur="${i}">
-          <label>3D Video Generation Prompt</label><textarea rows="3" data-sprompt="${i}">${esc(s.video_prompt)}</textarea>
+        <div id="approvalList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ANALYTICS & LESSONS -->
+    <section id="tab-analytics" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h2 class="font-bold text-base text-emerald-400">Hit Remix Queue (&gt;= 3x Median)</h2>
+          <p class="text-xs text-slate-400">Day+3 par jo Shorts 3x+ perform karti hain unke 3 naye remix hooks auto-queue hote hain.</p>
+          <div id="remixList" class="space-y-2.5"></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-          <button class="btn sm blue" data-sregen="${i}">🔄 Regenerate Video</button>
-          <button class="btn sm" data-sdl="${i}" ${s.videoBlobUrl?"":"disabled"}>⬇ Download Video</button>
-          <button class="btn sm" data-sedit="${i}">✏ Edit Scene</button>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h2 class="font-bold text-base text-amber-400">Lessons Learned (<code class="text-xs">data/lessons.json</code>)</h2>
+          <p class="text-xs text-slate-400">Flop (&lt;= 0.5x) runs se auto-saved rules taaki future scripts better banein.</p>
+          <form id="addLessonForm" class="flex gap-2">
+            <input id="newLessonInput" type="text" required placeholder="Naya lesson rule add karein..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs">Save</button>
+          </form>
+          <div id="lessonList" class="space-y-2"></div>
         </div>
-      </div>`;
-    }).join("");
+      </div>
+    </section>
 
-    $$("[data-ssel]",el).forEach(cb=>cb.onchange=()=>{scState.scenes[+cb.dataset.ssel].selected=cb.checked;saveScState();});
-    $$("[data-sup]",el).forEach(b=>b.onclick=()=>{const i=+b.dataset.sup;if(i>0){[scState.scenes[i-1],scState.scenes[i]]=[scState.scenes[i],scState.scenes[i-1]];scState.scenes.forEach((x,k)=>x.scene_number=k+1);saveScState();renderScenesDashboard();}});
-    $$("[data-sdn]",el).forEach(b=>b.onclick=()=>{const i=+b.dataset.sdn;if(i<scState.scenes.length-1){[scState.scenes[i+1],scState.scenes[i]]=[scState.scenes[i],scState.scenes[i+1]];scState.scenes.forEach((x,k)=>x.scene_number=k+1);saveScState();renderScenesDashboard();}});
-    $$("[data-sedit]",el).forEach(b=>b.onclick=()=>{const box=$(`[data-seditbox="${b.dataset.sedit}"]`);box.style.display=box.style.display==="none"?"block":"none";});
-    $$("[data-sdur]",el).forEach(inp=>inp.onchange=()=>{scState.scenes[+inp.dataset.sdur].duration_sec=Math.max(5,Math.min(10,+inp.value||5));saveScState();});
-    $$("[data-sprompt]",el).forEach(ta=>ta.oninput=()=>{scState.scenes[+ta.dataset.sprompt].video_prompt=ta.value;saveScState();});
-    $$("[data-sregen]",el).forEach(b=>b.onclick=()=>triggerBackendWorkflow("regenerate_scene",String(scState.scenes[+b.dataset.sregen].scene_number)));
-    $$("[data-sdl]",el).forEach(b=>b.onclick=()=>{const s=scState.scenes[+b.dataset.sdl];if(!s||!s.videoBlobUrl)return;const a=document.createElement("a");a.href=s.videoBlobUrl;a.download=`scene_${String(s.scene_number).padStart(2,"0")}.mp4`;a.click();});
-    updateProgress();
-  }
+    <!-- TAB 5: SYNC & SETUP -->
+    <section id="tab-sync" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div>
+          <h2 class="font-bold text-base">1-Click GitHub Sync & Workflow Trigger</h2>
+          <p class="text-xs text-slate-400">Apne <code class="text-emerald-400">singhgreen1222-del/S-DEEP</code> repo par <code class="text-cyan-400">v6_autonomous.yml</code> directly trigger karein.</p>
+        </div>
 
-  function renderScenesUI(){
-    $("#scTitle").value=scState.title||"";
-    $("#scRawText").value=scState.rawText||"";
-    renderCharacters();
-    renderScenesDashboard();
-  }
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">GitHub Repo (owner/repo)</label>
+            <input id="ghRepo" type="text" value="singhgreen1222-del/S-DEEP" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">GitHub PAT (Actions: Write)</label>
+            <input id="ghToken" type="password" placeholder="github_pat_..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs sm:text-sm font-mono" />
+          </div>
+        </div>
 
-  function buildZip(entries){
-    const tbl=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);tbl[i]=c;}
-    const crc32=buf=>{let c=0xffffffff;for(let i=0;i<buf.length;i++)c=tbl[(c^buf[i])&0xff]^(c>>>8);return(c^0xffffffff)>>>0;};
-    const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;
-    for(const e of entries){
-      const nb=enc.encode(e.name),d=e.data,crc=crc32(d);
-      const lh=new Uint8Array(30+nb.length),lv=new DataView(lh.buffer);
-      lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint32(14,crc,true);lv.setUint32(18,d.length,true);lv.setUint32(22,d.length,true);lv.setUint16(26,nb.length,true);lh.set(nb,30);
-      locals.push(lh,d);
-      const ch=new Uint8Array(46+nb.length),cv=new DataView(ch.buffer);
-      cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint32(16,crc,true);cv.setUint32(20,d.length,true);cv.setUint32(24,d.length,true);cv.setUint16(28,nb.length,true);cv.setUint32(42,offset,true);ch.set(nb,46);
-      centrals.push(ch);offset+=lh.length+d.length;
-    }
-    const cSize=centrals.reduce((s,a)=>s+a.length,0),eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
-    ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);ev.setUint32(12,cSize,true);ev.setUint32(16,offset,true);
-    return new Blob([...locals,...centrals,eocd],{type:"application/zip"});
-  }
+        <div class="flex flex-wrap gap-2">
+          <button id="btnSaveGh" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold">💾 Save Credentials</button>
+          <button data-mode="plan" class="btn-trigger px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs sm:text-sm font-semibold">🧪 Trigger Plan</button>
+          <button data-mode="run" class="btn-trigger px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-semibold">🚀 Trigger Full Run</button>
+          <button data-mode="tick" class="btn-trigger px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-semibold">📊 Trigger Day+3 Tick</button>
+        </div>
 
-  async function downloadAllVideosZip(){
-    const ready=scState.scenes.filter(s=>s.videoBlobUrl);
-    if(!ready.length){toast("Koi generated MP4 video clip ready nahi hai");return;}
-    const entries=[];
-    for(const s of ready){
-      const buf=new Uint8Array(await (await fetch(s.videoBlobUrl)).arrayBuffer());
-      entries.push({name:`scene_${String(s.scene_number).padStart(2,"0")}.mp4`,data:buf});
-    }
-    entries.push({name:"manifest.json",data:new TextEncoder().encode(JSON.stringify(scState,null,2))});
-    const a=document.createElement("a");a.href=URL.createObjectURL(buildZip(entries));
-    a.download=`S_DEEP_3D_Videos_${(scState.scriptId||"pack").replace(/[^a-z0-9_-]/gi,"_")}.zip`;a.click();
-    toast("ZIP download shuru ho gaya ✔");
-  }
+        <div class="border-t border-slate-800 pt-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-300">Active <code class="text-emerald-400">v6_config.json</code> Preview</span>
+            <button id="btnCopyConfig" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs">📋 Copy JSON</button>
+          </div>
+          <pre id="configPreview" class="text-[11px] font-mono bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-x-auto text-slate-300"></pre>
+        </div>
+      </div>
+    </section>
 
-  loadScState();
-  $("#scFetchBtn").onclick=fetchSelectedScript;
-  $("#scSyncCloudBtn").onclick=()=>syncFromCloudManifest(false);
-  $("#scSampleBtn").onclick=loadSampleStory;
-  $("#scClearBtn").onclick=()=>{scState.characters=[];scState.scenes=[];scState.completeVideoUrl="";saveScState();renderScenesUI();toast("Cleared");};
-  $("#scSelectAll").onchange=e=>{scState.scenes.forEach(s=>s.selected=e.target.checked);saveScState();renderScenesDashboard();};
-  $("#scGenScenesBtn").onclick=breakdownScenes;
-  $("#scGenRefsBtn").onclick=genAllCharRefs;
-  $("#scGenAllVidBtn").onclick=()=>{const sel=scState.scenes.filter(s=>s.selected).map(s=>s.scene_number).join(",");triggerBackendWorkflow("breakdown_and_generate",sel);};
-  $("#scMergeBtn").onclick=()=>{const sel=scState.scenes.filter(s=>s.selected).map(s=>s.scene_number).join(",");triggerBackendWorkflow("merge_export",sel);};
-  $("#scDlCompleteBtn").onclick=()=>{if(!scState.completeVideoUrl)return;const a=document.createElement("a");a.href=scState.completeVideoUrl;a.download="S_DEEP_Complete_3D_Video.mp4";a.click();};
-  $("#scZipBtn").onclick=downloadAllVideosZip;
-  syncScriptDropdown();renderScenesUI();
-})();
-</script>
+  </main>
 
-<script>
-(function(){
-  const ab = document.getElementById("thAbBtn");
-  if(ab){
-    ab.addEventListener("click", () => {
-      const btns = [...document.querySelectorAll("#thTheme button")];
-      const cur = document.querySelector("#thTheme button.on");
-      const nextName = (cur && cur.dataset.n === "bullish") ? "alert" : "bullish";
-      const target = btns.find(b => b.dataset.n === nextName);
-      if(target) target.click();
-    });
-  }
-  const pushBtn = document.getElementById("ghPushBtn");
-  if(pushBtn){
-    pushBtn.addEventListener("click", async () => {
-      const inp = document.getElementById("ghPushFiles");
-      const msg = document.getElementById("ghPushMsg");
-      if(!cfg.repo || !cfg.token){ toast("Pehle GitHub se connect karein"); return; }
-      if(!inp.files.length){ toast("Pehle file chunein"); return; }
-      pushBtn.disabled = true; msg.textContent = "Uploading…";
-      let ok = 0;
-      for(const f of inp.files){
-        try{
-          const buf = new Uint8Array(await f.arrayBuffer());
-          let bin = ""; for(let i=0;i<buf.length;i++) bin += String.fromCharCode(buf[i]);
-          const b64 = btoa(bin);
-          let sha = undefined;
-          try{ const ex = await gh(`/repos/${cfg.repo}/contents/${f.name}?ref=${encodeURIComponent(cfg.branch)}`); sha = ex.sha; }catch(e){}
-          await gh(`/repos/${cfg.repo}/contents/${f.name}`, {
-            method: "PUT",
-            body: JSON.stringify({ message: "v5 sync: " + f.name, content: b64, branch: cfg.branch, ...(sha?{sha}:{}) })
-          });
-          ok++;
-        }catch(e){ msg.textContent = "Error (" + f.name + "): " + e.message; }
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-xs sm:text-sm font-medium text-white shadow-xl max-w-[90vw] text-center"></div>
+
+  <script>
+    const STAGES = [
+      {
+        name: "Stage 1: Research & Strategy",
+        color: "cyan",
+        nodes: [
+          { id: 1, title: "1. Outlier Research", module: "v6_research_hooks.py", tool: "YouTube Data API v3 + RBI/SEBI RSS", output: "data/v6_stage1_latest.json", desc: "Rotates across Share Market/RBI/SEBI, Mutual Funds & SIP, FD, and Insurance to find >= 3x outlier Shorts.", status: "ready" },
+          { id: 2, title: "2. Hook Extractor", module: "v6_research_hooks.py", tool: "Free JSON Rule Parser", output: "data/hook-bank.json", desc: "Extracts high-retention opening hooks from outlier videos into reusable Hinglish templates.", status: "ready" },
+          { id: 3, title: "3. Topic Strategist", module: "v6_research_hooks.py", tool: "content-map.json + lessons.json", output: "Selected Daily Topic", desc: "Balances daily topics across Share Market, Mutual Funds/SIP, FD, Insurance & Financial Literacy using lessons.json.", status: "ready" }
+        ]
+      },
+      {
+        name: "Stage 2: Script & Verification",
+        color: "emerald",
+        nodes: [
+          { id: 4, title: "4. Script Generator", module: "pipeline.py (untouched)", tool: "Existing V5 Free Script Engine", output: "data/latest_script.txt", desc: "Keeps your proven V5 Hindi/Hinglish script generator 100% untouched.", status: "ready" },
+          { id: 5, title: "5. Fact-Check & SEBI Gate", module: "v6_factcheck_style.py", tool: "Regex + Compliance Rules", output: "data/v6_stage2_latest.json", desc: "Checks for forbidden return guarantees, numeric claims without sources, and SEBI educational disclaimer.", status: "ready" },
+          { id: 6, title: "6. Style Rotator", module: "v6_factcheck_style.py", tool: "v6_config.json rotation", output: "data/style_state.json", desc: "Rotates box-world, neon-finance, and chapters-pro styles for A/B retention tracking.", status: "ready" }
+        ]
+      },
+      {
+        name: "Stage 3: Video Production & QA",
+        color: "indigo",
+        nodes: [
+          { id: 7, title: "7. V5 Video Engine", module: "make_video.py", tool: "Piper hi_IN-pratham-medium + FFmpeg", output: "output/latest_short.mp4", desc: "Renders 1080x1920 MP4 with karaoke subtitles, animated charts, SFX, and auto-ducking.", status: "ready" },
+          { id: 8, title: "8. Contact-Sheet & Audio QA", module: "v6_frame_qa.py", tool: "FFmpeg ebur128 + 3x3 tile", output: "*_contact_sheet.jpg", desc: "Generates 3x3 visual contact sheet and verifies integrated loudness (-14 LUFS target).", status: "ready" },
+          { id: 9, title: "9. Cover & Metadata", module: "make_video.py", tool: "2-Thumbnail A/B + Chapters", output: "pinned_comment.txt", desc: "Builds 2 A/B thumbnail variants, YouTube chapters, SEO tags, and pinned comment.", status: "ready" }
+        ]
+      },
+      {
+        name: "Stage 4: Human Approval & Publish",
+        color: "amber",
+        nodes: [
+          { id: 10, title: "10. Telegram 1-Tap Approval", module: "v6_telegram_approval.py", tool: "Free Telegram Bot API", output: "data/approvals/<ep>.json", desc: "Sends MP4 summary to your Android phone with Approve / Edit / Skip inline buttons.", status: "ready" },
+          { id: 11, title: "11. YouTube Scheduler", module: "v6_orchestrator.py", tool: "YouTube Data API OAuth", output: "Scheduled Short (11AM/7PM IST)", desc: "Uploads approved video and schedules at 11:00 AM or 7:00 PM IST.", status: "ready" }
+        ]
+      },
+      {
+        name: "Stage 5: Post-Publish Loop",
+        color: "rose",
+        nodes: [
+          { id: 12, title: "12. Reply Drafter", module: "v6_post_publish.py", tool: "YouTube Comments API", output: "data/reply-drafts.json", desc: "Drafts safe Hinglish replies (autoPost: false) and attaches educational guide links on keyword comments.", status: "ready" },
+          { id: 13, title: "13. Day+3 Analytics", module: "v6_post_publish.py", tool: "YouTube Analytics / Stats", output: "Hit / Flop Ratio", desc: "Compares Day+3 views against channel median to classify Hits (>= 3x) and Flops (<= 0.5x).", status: "ready" },
+          { id: 14, title: "14. Remix / Lesson Agent", module: "v6_post_publish.py", tool: "Feedback Loop JSON", output: "remix-queue.json / lessons.json", desc: "Queues 3 remix hooks for Hits or writes avoidance rules to lessons.json for Flops.", status: "ready" }
+        ]
       }
-      pushBtn.disabled = false;
-      if(ok === inp.files.length) msg.textContent = `✅ ${ok} file(s) GitHub par push ho gayi!`;
+    ];
+
+    const state = {
+      selectedNodeId: 1,
+      hooks: [
+        { id: "h1", text: "RBI ka naya 'Stop Switch' aapka bank account hack hone se kaise bachayega?", ratio: 4.2, source: "RBI Nov 27 Safeguards" },
+        { id: "h2", text: "FIIs ne ₹1.30 Lakh Crore lagaye, phir bhi Nifty 25,607 par kyon gira?", ratio: 3.8, source: "NSE / NiftyTrader" },
+        { id: "h3", text: "₹5,000/month Normal SIP vs 10% Step-Up SIP: 15 saal mein kitna bada corpus banega?", ratio: 3.9, source: "Mutual Funds & SIP Pillar" },
+        { id: "h4", text: "Bank FD ₹5 Lakh DICGC Insurance Rule: Ek hi bank mein saara paisa rakhna safe hai?", ratio: 3.6, source: "FD & Debt Safety Pillar" },
+        { id: "h5", text: "Term Insurance lene se pehle ye 3 Claim Settlement traps zaroor check karein!", ratio: 4.1, source: "Insurance & Risk Pillar" }
+      ],
+      approvals: [
+        { id: "ep_042", title: "RBI Stop Switch & Mule Account Crackdown", style: "neon-finance", lufs: "-14.2 LUFS", qa: "3x3 Sheet OK • SEBI Disclaimer OK", status: "pending" },
+        { id: "ep_043", title: "FII ₹1.30L Cr Inflow vs Nifty Volatility", style: "box-world", lufs: "-13.8 LUFS", qa: "3x3 Sheet OK • Source Links OK", status: "pending" }
+      ],
+      remixes: [
+        { title: "RBI Stop Switch Explained in 45s", ratio: "4.2x", hooks: ["Part 2: Trusted Person feature kaise on karein?", "3 banking mistakes jo mule account banwa sakti hain"] }
+      ],
+      lessons: [
+        { id: "l1", rule: "Avoid generic 'Market Today' titles; lead with exact Nifty/RBI number in first 2 seconds." },
+        { id: "l2", rule: "Always move MARKET SIGNAL card below center so 3D character face stays 100% clear." }
+      ]
+    };
+
+    const V6_CONFIG = {
+      version: "6.0.0",
+      channel: { name: "S DEEP", handle: "@sdeepworldwide", freeOnly: true },
+      research: { outlierMultiplier: 3.0, flopMultiplier: 0.5, contentPillars: ["Share Market & RBI/SEBI", "Mutual Funds & SIP", "FD & Debt Safety", "Insurance & Risk", "Financial Literacy"] },
+      style: { rotation: ["box-world", "neon-finance", "chapters-pro"], voice: "hi_IN-pratham-medium" },
+      qa: { targetLufs: -14.0, contactSheetGrid: "3x3" },
+      reply: { autoPost: false }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function updateKPIs() {
+      const allNodes = STAGES.flatMap(s => s.nodes);
+      const readyCount = allNodes.filter(n => n.status !== "paused").length;
+      document.getElementById("kpiNodes").textContent = `${readyCount} / ${allNodes.length}`;
+      document.getElementById("kpiHooks").textContent = `${state.hooks.length} Hooks`;
+      const pending = state.approvals.filter(a => a.status === "pending").length;
+      document.getElementById("kpiApprovals").textContent = String(pending);
+    }
+
+    function renderStages() {
+      const container = document.getElementById("stagesContainer");
+      container.innerHTML = "";
+      STAGES.forEach(stage => {
+        const block = document.createElement("div");
+        block.className = "space-y-2";
+        block.innerHTML = `<div class="text-xs font-bold uppercase tracking-wider text-slate-400">${stage.name}</div>`;
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 sm:grid-cols-3 gap-2.5";
+        stage.nodes.forEach(node => {
+          const isSelected = node.id === state.selectedNodeId;
+          const statusDot = node.status === "running"
+            ? "bg-amber-400 animate-pulse"
+            : node.status === "paused"
+            ? "bg-slate-500"
+            : "bg-emerald-400";
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = `node-card text-left p-3 rounded-xl border ${isSelected ? "bg-slate-800/90 border-cyan-400 shadow-lg shadow-cyan-500/10" : "bg-slate-950/70 border-slate-800 hover:border-slate-700"}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-100 truncate">${node.title}</span>
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${statusDot}"></span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-400 mt-1 truncate">${node.module}</div>
+          `;
+          card.addEventListener("click", () => {
+            state.selectedNodeId = node.id;
+            renderStages();
+            renderInspector();
+          });
+          grid.appendChild(card);
+        });
+        block.appendChild(grid);
+        container.appendChild(block);
+      });
+    }
+
+    function renderInspector() {
+      for (const stage of STAGES) {
+        const found = stage.nodes.find(n => n.id === state.selectedNodeId);
+        if (found) {
+          document.getElementById("inspStage").textContent = `${stage.name} • Status: ${found.status.toUpperCase()}`;
+          document.getElementById("inspTitle").textContent = found.title;
+          document.getElementById("inspDesc").textContent = found.desc;
+          document.getElementById("inspModule").textContent = found.module;
+          document.getElementById("inspTool").textContent = found.tool;
+          document.getElementById("inspOutput").textContent = found.output;
+          break;
+        }
+      }
+    }
+
+    function renderHooks() {
+      const q = (document.getElementById("hookSearch").value || "").toLowerCase();
+      const list = document.getElementById("hookList");
+      list.innerHTML = "";
+      const filtered = state.hooks.filter(h => h.text.toLowerCase().includes(q) || h.source.toLowerCase().includes(q));
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">Koi matching hook nahi mila.</div>`;
+        return;
+      }
+      filtered.forEach(h => {
+        const row = document.createElement("div");
+        row.className = "p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+        row.innerHTML = `
+          <div class="space-y-1">
+            <div class="text-xs sm:text-sm font-medium text-slate-100">${h.text}</div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-semibold">${h.ratio}x Outlier</span>
+              <span>Source: ${h.source}</span>
+            </div>
+          </div>
+          <button class="copy-hook-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold shrink-0">Copy Hook</button>
+        `;
+        row.querySelector(".copy-hook-btn").addEventListener("click", () => {
+          copyText(h.text);
+          showToast("Hook copied to clipboard!");
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function renderApprovals() {
+      const list = document.getElementById("approvalList");
+      list.innerHTML = "";
+      state.approvals.forEach(ep => {
+        const badgeColor = ep.status === "approved"
+          ? "bg-emerald-500/15 text-emerald-400"
+          : ep.status === "edit_requested"
+          ? "bg-amber-500/15 text-amber-400"
+          : ep.status === "skipped"
+          ? "bg-slate-700 text-slate-300"
+          : "bg-cyan-500/15 text-cyan-400";
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-mono text-slate-400">${ep.id} • ${ep.style} • ${ep.lufs}</div>
+              <div class="text-sm font-bold text-slate-100 mt-0.5">${ep.title}</div>
+              <div class="text-xs text-emerald-400 mt-1">✓ ${ep.qa}</div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase ${badgeColor}">${ep.status}</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button data-act="approved" class="act-btn px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs">✅ Approve</button>
+            <button data-act="edit_requested" class="act-btn px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-semibold text-xs">✏️ Request Edit</button>
+            <button data-act="skipped" class="act-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs">⏭ Skip</button>
+          </div>
+        `;
+        card.querySelectorAll(".act-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            ep.status = btn.getAttribute("data-act");
+            renderApprovals();
+            updateKPIs();
+            showToast(`${ep.id} marked as ${ep.status}`);
+          });
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function renderAnalytics() {
+      const remixList = document.getElementById("remixList");
+      remixList.innerHTML = "";
+      state.remixes.forEach(r => {
+        const div = document.createElement("div");
+        div.className = "p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5";
+        div.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-slate-100">${r.title}</span>
+            <span class="text-emerald-400">${r.ratio}</span>
+          </div>
+          <ul class="list-disc list-inside text-xs text-slate-300 space-y-1">
+            ${r.hooks.map(hk => `<li>${hk}</li>`).join("")}
+          </ul>
+        `;
+        remixList.appendChild(div);
+      });
+
+      const lessonList = document.getElementById("lessonList");
+      lessonList.innerHTML = "";
+      state.lessons.forEach(l => {
+        const div = document.createElement("div");
+        div.className = "p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-200";
+        div.textContent = "• " + l.rule;
+        lessonList.appendChild(div);
+      });
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    }
+
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.className = "tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap text-slate-400 hover:text-slate-200";
+        });
+        btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-slate-800 text-emerald-400";
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${target}`).classList.remove("hidden");
+      });
     });
-  }
-})();
-</script>
+
+    // Toggle selected node status
+    document.getElementById("btnToggleNodeStatus").addEventListener("click", () => {
+      for (const s of STAGES) {
+        const n = s.nodes.find(x => x.id === state.selectedNodeId);
+        if (n) {
+          n.status = n.status === "paused" ? "ready" : "paused";
+          renderStages();
+          renderInspector();
+          updateKPIs();
+          showToast(`${n.title} -> ${n.status}`);
+          break;
+        }
+      }
+    });
+
+    // Pipeline simulation
+    document.getElementById("btnRunSim").addEventListener("click", () => {
+      if (window._simInterval) clearInterval(window._simInterval);
+      const allNodes = STAGES.flatMap(s => s.nodes);
+      let idx = 0;
+      const badge = document.getElementById("simStatusBadge");
+      badge.textContent = "Running V6...";
+      badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300";
+
+      window._simInterval = setInterval(() => {
+        allNodes.forEach(n => { if (n.status === "running") n.status = "ready"; });
+        if (idx >= allNodes.length) {
+          clearInterval(window._simInterval);
+          badge.textContent = "V6 Cycle Complete ✓";
+          badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300";
+          renderStages();
+          renderInspector();
+          showToast("14-Node V6 Simulation Complete!");
+          return;
+        }
+        allNodes[idx].status = "running";
+        state.selectedNodeId = allNodes[idx].id;
+        renderStages();
+        renderInspector();
+        idx++;
+      }, 350);
+    });
+
+    // Hook search & add
+    document.getElementById("hookSearch").addEventListener("input", renderHooks);
+    document.getElementById("addHookForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const txt = document.getElementById("newHookText").value.trim();
+      const ratio = parseFloat(document.getElementById("newHookRatio").value) || 3.0;
+      if (!txt) return;
+      state.hooks.unshift({ id: "h_" + Date.now(), text: txt, ratio, source: "Manual Entry" });
+      document.getElementById("newHookText").value = "";
+      renderHooks();
+      updateKPIs();
+      showToast("Hook added to Hook Bank!");
+    });
+
+    // Add lesson
+    document.getElementById("addLessonForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rule = document.getElementById("newLessonInput").value.trim();
+      if (!rule) return;
+      state.lessons.unshift({ id: "l_" + Date.now(), rule });
+      document.getElementById("newLessonInput").value = "";
+      renderAnalytics();
+      showToast("Lesson saved to lessons.json!");
+    });
+
+    // GitHub Sync & Trigger
+    try {
+      const savedRepo = localStorage.getItem("sdeep_v6_repo");
+      const savedTok = localStorage.getItem("sdeep_v6_token");
+      if (savedRepo) document.getElementById("ghRepo").value = savedRepo;
+      if (savedTok) document.getElementById("ghToken").value = savedTok;
+    } catch (e) {}
+
+    document.getElementById("btnSaveGh").addEventListener("click", () => {
+      try {
+        localStorage.setItem("sdeep_v6_repo", document.getElementById("ghRepo").value.trim());
+        localStorage.setItem("sdeep_v6_token", document.getElementById("ghToken").value.trim());
+        showToast("GitHub credentials saved locally!");
+      } catch (e) {
+        showToast("Storage unavailable in this preview.");
+      }
+    });
+
+    document.querySelectorAll(".btn-trigger").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const mode = btn.getAttribute("data-mode");
+        const repo = document.getElementById("ghRepo").value.trim();
+        const token = document.getElementById("ghToken").value.trim();
+        if (!repo || !token) {
+          showToast("Pehle GitHub PAT aur Repo save karein!");
+          return;
+        }
+        try {
+          const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/v6_autonomous.yml/dispatches`, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ ref: "main", inputs: { mode } })
+          });
+          if (res.ok) {
+            showToast(`GitHub Action '${mode}' triggered!`);
+          } else {
+            showToast(`GitHub API error (${res.status}) — check token/workflow.`);
+          }
+        } catch (err) {
+          showToast("Network error while triggering GitHub Action.");
+        }
+      });
+    });
+
+    document.getElementById("btnCopyConfig").addEventListener("click", () => {
+      copyText(JSON.stringify(V6_CONFIG, null, 2));
+      showToast("v6_config.json copied!");
+    });
+
+    // Init
+    document.getElementById("configPreview").textContent = JSON.stringify(V6_CONFIG, null, 2);
+    renderStages();
+    renderInspector();
+    renderHooks();
+    renderApprovals();
+    renderAnalytics();
+    updateKPIs();
+  </script>
 </body>
+</html>
