@@ -121,6 +121,31 @@ def fetch_ai_visual(prompt, out_img, w, h, scene_idx=0, scene_text=""):
         f"(Mumbai financial office or Indian home study), illustrating: {ctx}. "
         f"Cinematic lighting, ultra detailed, no text overlay, no collage, no watermark"
     )
+    agnes_key = os.environ.get("AGNES_API_KEY", "").strip()
+    if agnes_key:
+        try:
+            import base64
+            sz = "768x1344" if h > w else "1344x768"
+            payload = json.dumps({"model": "agnes-image-2.1-flash", "prompt": full_prompt, "size": sz}).encode("utf-8")
+            req = urllib.request.Request(
+                "https://apihub.agnes-ai.com/v1/images/generations",
+                data=payload,
+                headers={"Authorization": f"Bearer {agnes_key}", "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=45) as r:
+                res = json.loads(r.read().decode("utf-8"))
+            d0 = (res.get("data") or [{}])[0]
+            if d0.get("b64_json"):
+                Path(out_img).write_bytes(base64.b64decode(d0["b64_json"]))
+                print(f"  ✓ Agnes 3D Character ({cname}) saved: {Path(out_img).name}")
+                return str(out_img)
+            if d0.get("url"):
+                with urllib.request.urlopen(d0["url"], timeout=45) as ir:
+                    Path(out_img).write_bytes(ir.read())
+                print(f"  ✓ Agnes 3D Character ({cname}) saved: {Path(out_img).name}")
+                return str(out_img)
+        except Exception as ae:
+            print(f"  ! Agnes image fallback ({ae})")
     q = urllib.parse.quote(full_prompt)
     url = f"https://image.pollinations.ai/prompt/{q}?width={w}&height={h}&nologo=true&seed={cseed + scene_idx * 7}"
     for attempt in range(3):
@@ -189,13 +214,13 @@ def synth(engine, text, base, ref, voice):
         if engine == "piper":
             p = base.with_suffix(".wav")
             try:
-                tts_gemini(text, p)
-            except Exception as ge:
-                print(f"  ! gemini-tts skip ({ge}); trying piper")
+                tts_piper(text, p)
+            except Exception as e:
+                print(f"  ! piper fail ({e}); trying gemini-tts")
                 try:
-                    tts_piper(text, p)
-                except Exception as e:
-                    print(f"  ! piper fail ({e}); gTTS fallback")
+                    tts_gemini(text, p)
+                except Exception as ge:
+                    print(f"  ! gemini-tts fail ({ge}); gTTS fallback")
                     p = base.with_suffix(".mp3")
                     tts_gtts(text, p)
         elif engine == "gtts":
@@ -329,15 +354,15 @@ def make_frame(mode, layout, chart_png, host_path, out_png, headline="", stat=""
     img, acc = _draw_cinematic_bg(w, h, scene_idx=scene_idx)
     if ai_img_path and Path(ai_img_path).exists():
         try:
-            ai_im = cover(Image.open(ai_img_path).convert("RGB"), w, h, cx=0.5, cy=0.5)
-            img = Image.blend(ai_im, img, 0.25)
+            ai_im = cover(Image.open(ai_img_path).convert("RGB"), w, h, cx=0.5, cy=0.15)
+            img = Image.blend(ai_im, img, 0.06)
         except Exception:
             pass
     d = ImageDraw.Draw(img)
     if chart_png:
         paste_fit(img, Image.open(chart_png).convert("RGB"), full_box(mode), outline=True)
-    else:
-        # Cinematic Visual AI Key-Point Card (faceless B-roll)
+    elif not ai_img_path:
+        # Cinematic Visual AI Key-Point Card (only when no AI 3D character image is present)
         pad_x = 60 if mode == "short" else 160
         cy0 = int(h * 0.28) if mode == "short" else int(h * 0.22)
         cy1 = int(h * 0.68) if mode == "short" else int(h * 0.72)
@@ -372,8 +397,9 @@ def make_frame(mode, layout, chart_png, host_path, out_png, headline="", stat=""
     d = ImageDraw.Draw(img)
     # Glassmorphism live data card overlay when AI 3D scene + stat are present
     if ai_img_path and stat:
-        gx0, gy0 = 36, 105
-        gx1, gy1 = min(w - 36, 560), 255
+        gx0 = 64
+        gy0 = int(h * 0.68) if mode == "short" else int(h * 0.64)
+        gx1, gy1 = min(w - 64, 600), gy0 + 140
         ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
         od.rounded_rectangle([gx0, gy0, gx1, gy1], radius=18, fill=(15, 20, 30, 215), outline=acc + (255,), width=3)
@@ -383,7 +409,7 @@ def make_frame(mode, layout, chart_png, host_path, out_png, headline="", stat=""
         d.text((gx0 + 22, gy0 + 52), str(stat)[:22], font=font(44), fill=(255, 255, 255))
         if headline:
             d.text((gx0 + 22, gy0 + 108), str(headline)[:38], font=font(22), fill=(203, 213, 225))
-    d.text((34, 30), "S DEEP", font=font(50), fill=YELLOW, stroke_width=3, stroke_fill=(0, 0, 0))
+    d.text((64, 72), "S DEEP", font=font(46), fill=YELLOW, stroke_width=3, stroke_fill=(0, 0, 0))
     if mode == "long":
         d.text((w - 40, 44), DISCLAIMER, font=font(24), fill=(203, 213, 225), anchor="ra", stroke_width=2, stroke_fill=(0, 0, 0))
     else:
@@ -398,8 +424,22 @@ def make_frame(mode, layout, chart_png, host_path, out_png, headline="", stat=""
 def card_clip(mode, title, sub, base):
     w, h = SIZES[mode]
     img = gradient(w, h); d = ImageDraw.Draw(img)
-    d.text((w // 2, h // 2 - 40), title, font=font(115 if mode == "long" else 92), fill=YELLOW, anchor="mm")
-    d.text((w // 2, h // 2 + 90), sub, font=font(42 if mode == "long" else 38), fill=(255, 255, 255), anchor="mm")
+    tf = font(96 if mode == "long" else 68)
+    words = str(title).split()
+    lines, cur = [], ""
+    for wd in words:
+        t = (cur + " " + wd).strip()
+        if d.textlength(t, font=tf) <= w - 120:
+            cur = t
+        else:
+            if cur: lines.append(cur)
+            cur = wd
+    if cur: lines.append(cur)
+    yy = h // 2 - 40 - (len(lines[:3]) - 1) * 42
+    for ln in lines[:3]:
+        d.text((w // 2, yy), ln, font=tf, fill=YELLOW, anchor="mm")
+        yy += 84
+    d.text((w // 2, yy + 30), sub, font=font(40 if mode == "long" else 34), fill=(255, 255, 255), anchor="mm")
     png, clip = base.with_suffix(".png"), base.with_suffix(".mp4")
     img.save(png)
     run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", FPS, "-t", CARD, "-i", png,
@@ -626,7 +666,7 @@ def render_video(cfg, slug, out_dir, engine="piper", ref=None, voice="hi-IN-Madh
     work.mkdir(parents=True, exist_ok=True)
     clips, srt, t, n, chapters = [], [], 0.0, 1, []
     if intro:
-        clips.append(card_clip(mode, (cfg.get("title") or "S DEEP")[:26], "S DEEP | Market Signal & Analysis", work / "intro")); t += CARD
+        clips.append(card_clip(mode, (cfg.get("title") or "S DEEP")[:26], cfg.get("subtitle") or "S DEEP | Educational & Facts", work / "intro")); t += CARD
     charts, frames, scenes = {}, {}, cfg["scenes"]
     for i, sc in enumerate(scenes):
         log(f"[{slug}] scene {i + 1}/{len(scenes)}")
@@ -680,7 +720,9 @@ def render_video(cfg, slug, out_dir, engine="piper", ref=None, voice="hi-IN-Madh
             if chart_png is None:
                 layout = "host"
         ai_img = None
-        if engine != "test" and layout != "chart_full":
+        if sc.get("ai_image_path") and Path(sc["ai_image_path"]).exists():
+            ai_img = Path(sc["ai_image_path"])
+        elif engine != "test" and layout != "chart_full":
             ai_img = fetch_ai_visual(sc.get("visual_prompt") or sc.get("headline") or "", work / f"ai_{i}.jpg", w, h, scene_idx=i, scene_text=sc.get("text", ""))
         fk = (i, layout, str(chart_png), str(ai_img))
         if fk not in frames:
@@ -689,17 +731,31 @@ def render_video(cfg, slug, out_dir, engine="piper", ref=None, voice="hi-IN-Madh
             frames[fk] = fp
         total = dur + PAD
         clip = work / f"clip{i}.mp4"
+        if os.environ.get("STYLE", "2d").lower() == "2d" and not sc.get("ai_image_path") and not chart_png:
+            try:
+                from motion_2d_engine import render_2d_scene_clip
+                render_2d_scene_clip(sc, audio, dur, PAD, clip, mode=mode, scene_idx=i, total_scenes=len(scenes))
+                clips.append(clip.name)
+                lines = caption_lines(sc.get("caption") or sc["text"], 5 if mode == "short" else 8)
+                weights = [len(l) for l in lines]; tw, tt = sum(weights), t
+                for l, wt in zip(lines, weights):
+                    d_ = dur * wt / tw
+                    srt.append(f"{n}\n{srt_time(tt)} --> {srt_time(tt + d_)}\n{l}\n"); n += 1; tt += d_
+                t += total
+                continue
+            except Exception as _e2d:
+                log(f"[{slug}] 2D fallback to standard frame: {_e2d}")
         n_frames = max(1, int(round(total * int(FPS))))
         # Dynamic motion-image camera choreography (alternating push-in, pan-right, zoom-out, pan-left)
         _m = i % 4
         if _m == 0:
-            zp = f"scale=iw*1.16:ih*1.16,zoompan=z='min(zoom+0.0018,1.16)':d={n_frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={w}x{h}:fps={FPS}"
+            zp = f"scale=iw*1.16:ih*1.16,zoompan=z='min(zoom+0.0018,1.16)':d={n_frames}:x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*0.25':s={w}x{h}:fps={FPS}"
         elif _m == 1:
-            zp = f"scale=iw*1.18:ih*1.18,zoompan=z='1.12':d={n_frames}:x='(iw-iw/zoom)*on/{max(1,n_frames)}':y='(ih-ih/zoom)/2':s={w}x{h}:fps={FPS}"
+            zp = f"scale=iw*1.18:ih*1.18,zoompan=z='1.12':d={n_frames}:x='(iw-iw/zoom)*on/{max(1,n_frames)}':y='(ih-ih/zoom)*0.25':s={w}x{h}:fps={FPS}"
         elif _m == 2:
-            zp = f"scale=iw*1.16:ih*1.16,zoompan=z='max(1.15-0.0016*on,1.0)':d={n_frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={w}x{h}:fps={FPS}"
+            zp = f"scale=iw*1.16:ih*1.16,zoompan=z='max(1.15-0.0016*on,1.0)':d={n_frames}:x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*0.25':s={w}x{h}:fps={FPS}"
         else:
-            zp = f"scale=iw*1.18:ih*1.18,zoompan=z='1.12':d={n_frames}:x='(iw-iw/zoom)*(1-on/{max(1,n_frames)})':y='(ih-ih/zoom)/2':s={w}x{h}:fps={FPS}"
+            zp = f"scale=iw*1.18:ih*1.18,zoompan=z='1.12':d={n_frames}:x='(iw-iw/zoom)*(1-on/{max(1,n_frames)})':y='(ih-ih/zoom)*0.25':s={w}x{h}:fps={FPS}"
         run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", FPS, "-i", frames[fk], "-i", audio,
              "-vf", zp, "-af", f"apad=pad_dur={PAD}", "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "fast",
              "-pix_fmt", "yuv420p", "-r", FPS, "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", clip])
