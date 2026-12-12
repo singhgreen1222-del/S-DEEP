@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Update weekly.yml - S DEEP</title>
+<style>
+body{margin:0;background:#0f0f0f;color:#f1f1f1;font-family:system-ui,-apple-system,sans-serif;padding:16px;max-width:600px;margin:0 auto}
+.card{background:#1f1f1f;border:1px solid #303030;border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:17px}
+p{color:#bbb;font-size:13px;line-height:1.5}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px;box-sizing:border-box}
+.red{background:#ff0000;color:#fff}
+.blue{background:#0b5cad;color:#fff}
+.gray{background:#2b2b2b;color:#fff;border:1px solid #444}
+input{width:100%;box-sizing:border-box;background:#121212;color:#fff;border:1px solid #444;border-radius:10px;padding:10px;margin-top:8px;font-size:14px}
+#msg{margin-top:10px;font-size:13px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>📤 Direct GitHub Links (1-Tap)</h2>
+  <p>Niche wale buttons par tap karke seedha GitHub Upload ya Edit page kholein:</p>
+  <a class="btn red" href="https://github.com/singhgreen1222-del/S-DEEP/upload/main/.github/workflows" target="_blank" rel="noopener">📤 Seedha Upload Page Kholein (.github/workflows)</a>
+  <a class="btn blue" href="https://github.com/singhgreen1222-del/S-DEEP/edit/main/.github/workflows/weekly.yml" target="_blank" rel="noopener">✏️ Seedha Edit Page Kholein (weekly.yml)</a>
+  <button class="btn gray" id="cpBtn">📋 Copy New weekly.yml Text</button>
+</div>
+
+<div class="card">
+  <h2>☁ 1-Click Auto Update (Token Se)</h2>
+  <p>Agar aapke GitHub token mein <b>Workflows: Read &amp; Write</b> permission hai to yahan se 1 click mein update ho jayega:</p>
+  <input id="tok" type="password" placeholder="GitHub token (github_pat_...)">
+  <button class="btn red" id="pushBtn">☁ Update weekly.yml Automatically</button>
+  <div id="msg"></div>
+</div>
+
+<script>
+const WEEKLY = "name: S DEEP automation\non:\n  schedule:\n    - cron: \"30 20 * * *\"\n    - cron: \"30 4 * * 6\"\n  workflow_dispatch:\n    inputs:\n      mode:\n        description: \"dryrun = test 1080p Short | daily | weekly\"\n        default: \"dryrun\"\n        type: choice\n        options: [dryrun, daily, weekly]\npermissions:\n  contents: write\nconcurrency:\n  group: sdeep\n  cancel-in-progress: false\njobs:\n  run:\n    runs-on: ubuntu-latest\n    timeout-minutes: 240\n    env:\n      MODE: ${{ github.event.inputs.mode || (github.event.schedule == '30 4 * * 6' && 'weekly' || 'daily') }}\n      ENGINE: piper\n      GEMINI_MODEL: gemini-3.6-flash\n      DRYRUN_ENGINE: piper\n      HEYGEN_CONFIRM_BILLING: \"false\"\n      MAX_UPLOADS_PER_RUN: \"5\"\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.11\"\n      - name: Install system dependencies (1080p FFmpeg + Fonts)\n        run: |\n          sudo apt-get update -y\n          sudo apt-get install -y ffmpeg fonts-noto-core fonts-dejavu-core\n      - name: Install Python dependencies + Commercial-Safe Piper TTS\n        run: |\n          python -m pip install --upgrade pip\n          pip install -r requirements.txt\n          pip install piper-tts\n          python3 -m piper.download_voices hi_IN-pratham-medium\n      - name: Run Automated Free Pipeline\n        env:\n          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}\n          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}\n          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}\n          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}\n          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}\n        run: python run.py \"$MODE\"\n      - name: Test video (dryrun)\n        if: always() && env.MODE == 'dryrun'\n        uses: actions/upload-artifact@v4\n        with:\n          name: dryrun-1080p-video\n          path: |\n            work/out/*.mp4\n            work/out/*.jpg\n          retention-days: 3\n          if-no-files-found: ignore\n      - name: Save dryrun preview\n        if: always() && env.MODE == 'dryrun'\n        run: |\n          mkdir -p data\n          MP4=$(ls -t work/out/*.mp4 2>/dev/null | head -n 1 || true)\n          [ -n \"$MP4\" ] && cp \"$MP4\" data/dryrun_preview.mp4 || true\n          JPG=$(ls -t work/out/*.jpg 2>/dev/null | head -n 1 || true)\n          [ -n \"$JPG\" ] && cp \"$JPG\" data/dryrun_preview.jpg || true\n          JSN=$(ls -t work/dryrun_scripts/*.json 2>/dev/null | head -n 1 || true)\n          [ -n \"$JSN\" ] && cp \"$JSN\" data/dryrun_preview.json || true\n      - name: Save data to GitHub\n        if: always()\n        run: |\n          git config user.name \"sdeep-bot\"\n          git config user.email \"bot@users.noreply.github.com\"\n          git add -A data\n          git add REPORT.md 2>/dev/null || true\n          git diff --cached --quiet || (git commit -m \"auto: $MODE\" && git pull --rebase && git push)\n";
+const tEl = document.getElementById("tok");
+try { tEl.value = localStorage.getItem("sd_token") || ""; } catch(e) {}
+
+document.getElementById("cpBtn").onclick = () => {
+  navigator.clipboard.writeText(WEEKLY).then(() => alert("weekly.yml copied!")).catch(() => alert("Copy failed"));
+};
+
+document.getElementById("pushBtn").onclick = async () => {
+  const tok = tEl.value.trim();
+  const msg = document.getElementById("msg");
+  if(!tok) { msg.textContent = "❌ Pehle GitHub token daalein."; return; }
+  msg.textContent = "Updating .github/workflows/weekly.yml…";
+  try {
+    const url = "https://api.github.com/repos/singhgreen1222-del/S-DEEP/contents/.github/workflows/weekly.yml";
+    const h = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" };
+    let sha;
+    const g = await fetch(url + "?ref=main", { headers: h });
+    if(g.ok) { sha = (await g.json()).sha; }
+    const b64 = btoa(unescape(encodeURIComponent(WEEKLY)));
+    const p = await fetch(url, {
+      method: "PUT",
+      headers: { ...h, "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "fix: clean weekly.yml", content: b64, branch: "main", ...(sha ? { sha } : {}) })
+    });
+    if(!p.ok) {
+      const err = await p.json().catch(() => ({}));
+      throw new Error(p.status + " " + (err.message || "") + (p.status===403 ? " (Token mein Workflows: write permission nahi hai — upar wala Seedha Upload Page button use karein)" : ""));
+    }
+    msg.innerHTML = "✅ <b>weekly.yml successfully updated!</b> Ab Dry-run chala sakte hain.";
+  } catch(e) {
+    msg.textContent = "❌ " + e.message;
+  }
+};
+</script>
+</body>
+</html>

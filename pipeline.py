@@ -13,11 +13,11 @@ IST = timezone(timedelta(hours=5, minutes=30))
 STATE_F = DATA / "state.json"
 
 FEEDS = {
+    "Google News: India Explainers & Science": "https://news.google.com/rss/search?q=ISRO+OR+science+discovery+OR+India+geopolitics+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+    "Google News: History & Mystery Facts": "https://news.google.com/rss/search?q=India+history+OR+archaeology+OR+world+mystery+explained+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
+    "Google News: Reuters World & India": "https://news.google.com/rss/search?q=site:reuters.com+India+OR+global+economy+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
     "RBI Press Releases": "https://rbi.org.in/pressreleases_rss.xml",
     "SEBI": "https://www.sebi.gov.in/sebirss.xml",
-    "Google News: Nifty Sensex": "https://news.google.com/rss/search?q=Nifty+Sensex+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
-    "Google News: RBI SEBI": "https://news.google.com/rss/search?q=RBI+OR+SEBI+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
-    "Google News: Reuters India": "https://news.google.com/rss/search?q=site:reuters.com+India+economy+OR+markets+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
 }
 
 
@@ -105,7 +105,7 @@ def news_block(items):
 
 
 # ---------------- LLM scripts (SEO + learnings) ----------------
-RULES = ("You write for S DEEP, a high-retention Indian finance YouTube channel (style: Dhruv Rathee / Finshots — conversational, sharp, crystal-clear). "
+RULES = ("You write for S DEEP, a high-retention Indian Educational, Facts & Documentary YouTube channel (style: Dhruv Rathee — deep curiosity hooks, chapter-by-chapter storytelling, sharp fact-checking, conversational and crystal-clear). "
          "VOICE STYLE ('text' field): Write natural everyday bolchal Hindi in Devanagari mixed smoothly with common English words in English script "
          "(e.g., 'SEBI ने एक बड़ा step लिया है — अब independent directors को proper training मिलेगी, जिससे corporate governance और strong होगा।'). "
          "NEVER use stiff, bookish Sanskritized Hindi like 'वित्तीय साक्षरता' or 'शैक्षिक सामग्री'. "
