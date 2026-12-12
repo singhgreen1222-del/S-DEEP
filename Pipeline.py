@@ -13,11 +13,11 @@ IST = timezone(timedelta(hours=5, minutes=30))
 STATE_F = DATA / "state.json"
 
 FEEDS = {
+    "Google News: India Explainers & Science": "https://news.google.com/rss/search?q=ISRO+OR+science+discovery+OR+India+geopolitics+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+    "Google News: History & Mystery Facts": "https://news.google.com/rss/search?q=India+history+OR+archaeology+OR+world+mystery+explained+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
+    "Google News: Reuters World & India": "https://news.google.com/rss/search?q=site:reuters.com+India+OR+global+economy+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
     "RBI Press Releases": "https://rbi.org.in/pressreleases_rss.xml",
     "SEBI": "https://www.sebi.gov.in/sebirss.xml",
-    "Google News: Nifty Sensex": "https://news.google.com/rss/search?q=Nifty+Sensex+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
-    "Google News: RBI SEBI": "https://news.google.com/rss/search?q=RBI+OR+SEBI+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
-    "Google News: Reuters India": "https://news.google.com/rss/search?q=site:reuters.com+India+economy+OR+markets+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
 }
 
 
@@ -105,7 +105,7 @@ def news_block(items):
 
 
 # ---------------- LLM scripts (SEO + learnings) ----------------
-RULES = ("You write for S DEEP, a high-retention Indian finance YouTube channel (style: Dhruv Rathee / Finshots — conversational, sharp, crystal-clear). "
+RULES = ("You write for S DEEP, a high-retention Indian Educational, Facts & Documentary YouTube channel (style: Dhruv Rathee — deep curiosity hooks, chapter-by-chapter storytelling, sharp fact-checking, conversational and crystal-clear). "
          "VOICE STYLE ('text' field): Write natural everyday bolchal Hindi in Devanagari mixed smoothly with common English words in English script "
          "(e.g., 'SEBI ने एक बड़ा step लिया है — अब independent directors को proper training मिलेगी, जिससे corporate governance और strong होगा।'). "
          "NEVER use stiff, bookish Sanskritized Hindi like 'वित्तीय साक्षरता' or 'शैक्षिक सामग्री'. "
@@ -372,10 +372,30 @@ def dryrun(s, log=print):
     except Exception as le:
         existing = [DATA / "dryrun_preview.json"] + sorted(SCRIPTS.glob("*_short_*.json"), reverse=True)
         chosen = next((f for f in existing if f.exists()), None)
-        if not chosen:
-            raise
-        log(f"  ! Gemini temporary spike ({le}); reusing {chosen.name} for dryrun video test")
-        cfg = json.loads(chosen.read_text(encoding="utf-8"))
+        if chosen:
+            log(f"  ! Gemini temporary spike ({le}); reusing {chosen.name} for dryrun video test")
+            cfg = json.loads(chosen.read_text(encoding="utf-8"))
+        else:
+            log(f"  ! Gemini temporary spike ({le}); building fallback dryrun Short from live news")
+            it = items[0]
+            ttl = re.sub(r"[^A-Za-z0-9 %₹+.,:-]", "", it.get("title", "Market Update"))[:65] or "Indian Market Update"
+            cfg = {
+                "title": ttl,
+                "thumb_text": "MARKET UPDATE",
+                "thumb_badge": "BREAKING",
+                "thumb_theme": "bullish",
+                "description": f"{ttl}\n\nSource: {it.get('link', '')}\n{RULES}",
+                "keywords": ["share market", "nifty 50", "indian economy", "s deep"],
+                "hashtags": ["ShareMarket", "Nifty50", "FinanceHindi", "SDEEP"],
+                "tags": ["share market", "nifty 50", "stock market india", "s deep"],
+                "sources": [it["link"]] if it.get("link") else [],
+                "scenes": [
+                    {"text": f"Aaj ki badi market khabar: {ttl}.", "caption": ttl[:55], "headline": ttl[:55], "stat": "LIVE UPDATE", "visual_prompt": "Indian investor Arjun checking market news on laptop", "layout": "host"},
+                    {"text": "Nifty 50 aur Bank Nifty mein aaj institutional activity par sabki nazar bani hui hai.", "caption": "Nifty & Bank Nifty trend", "headline": "Nifty & Bank Nifty", "stat": "NIFTY 50", "chart": "^NSEI", "layout": "host_chart"},
+                    {"text": "Aise waqt mein panic ke bajaye apni SIP aur risk management par focus rakhna samajhdari hai.", "caption": "Disciplined SIP & Risk Control", "headline": "SIP & Risk Control", "stat": "STRATEGY", "visual_prompt": "Financial analyst Meera explaining SIP strategy", "layout": "host"},
+                    {"text": "Aise hi daily finance updates ke liye S DEEP ko subscribe karein. Yeh educational video hai.", "caption": "Subscribe @sdeepworldwide", "headline": "Subscribe S DEEP", "stat": "@sdeepworldwide", "visual_prompt": "Modern Mumbai financial studio", "layout": "host"},
+                ],
+            }
     cfg["mode"] = "short"
     cfg["publish_at"] = datetime.now(IST).isoformat()
     script_dir = WORK / "dryrun_scripts"
